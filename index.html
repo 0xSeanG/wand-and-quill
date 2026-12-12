@@ -115,6 +115,9 @@ textarea{min-height:90px;resize:vertical}
 .pulse{animation:pulse .5s}@keyframes pulse{50%{transform:scale(1.06)}}
 .pre{color:var(--mute);font:700 15px Cinzel,serif;margin-bottom:6px;letter-spacing:.04em}
 .tlist{margin:8px 0 0 24px;display:grid;gap:4px}.tlist li{font-size:18px}
+.chip.turn{color:var(--ink);border-color:var(--gold)}
+.field .input+.input{margin-top:8px}
+.tile:disabled{cursor:default}
 .chooser{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 @media(max-width:520px){body{font-size:18px}.bar{grid-template-columns:100px 1fr 44px}.tile{padding:14px}.opt{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -475,7 +478,10 @@ const MODES={
  exam:{n:'Year Exams',ic:'🎓',d:'One exam for each school year. Marks only at the end. Pass to unlock the next year.'},
  said:{n:'Who Said It?',ic:'💬',d:'Read what someone says, told in our own words, and name the speaker.'},
  chapters:{n:'Chapter Titles',ic:'📑',d:'Ten chapter titles. Name the book each one comes from.'},
- timeline:{n:'Timeline',ic:'⏳',d:'Put four moments from across the series in the order they happen.'}
+ timeline:{n:'Timeline',ic:'⏳',d:'Put four moments from across the series in the order they happen.'},
+ stump:{n:'Stump the Grown-up',ic:'😈',d:'Write your own questions, then see if a grown-up can answer them.'},
+ duel:{n:'Wizard Duel',ic:'⚔️',d:'Two players, one screen. Take turns and see who knows more.'},
+ beat:{n:'Beat My Score',ic:'📨',d:'Play ten questions, then send a link so someone can try the exact same ten.'}
 };
 const XCAT={said:'Who said it',kid:'Written by a player'};
 const GR=['T','D','P','A','E','O'];
@@ -501,7 +507,11 @@ const BADGES=[
  ['exam7','🏛️','Top of the Class','Pass all seven Year Exams'],
  ['tl','⏳','Time-Turner','Get every round right in one Timeline game'],
  ['chap','📑','Table of Contents','Get 10 out of 10 in Chapter Titles'],
- ['said','💬','Good Listener','Get 10 out of 10 in Who Said It?']
+ ['said','💬','Good Listener','Get 10 out of 10 in Who Said It?'],
+ ['writer','✍️','Question Writer','Write 10 of your own questions'],
+ ['stump5','😈','Grown-up Stumper','Stump a grown-up 5 times'],
+ ['duel','⚔️','Duellist','Finish a Wizard Duel'],
+ ['beat','📨','Challenge Sent','Send someone your score to beat']
 ];
 
 // ---------- helpers ----------
@@ -518,7 +528,7 @@ function saidQ(s){return{id:'s'+hash(s[2]),t:2,c:'said',b:s[0],pre:'Who says thi
 const QBY={};QS.forEach(q=>QBY[q.id]=q);
 
 // ---------- state ----------
-function fresh(){return{v:1,name:'',house:'',points:0,qs:{},trialTier:2,best:{lightning:0,sudden:0,trials:0,whichbook:0,whoami:0},daily:{date:'',streak:0,last:''},badges:{},challenges:[],exams:{},stats:{rounds:0,right:0,answered:0,t4:0,whoFirst:0,spell:0,potion:0,book:{}},settings:{sound:true,theme:'auto'},created:today()}}
+function fresh(){return{v:1,name:'',house:'',points:0,qs:{},trialTier:2,best:{lightning:0,sudden:0,trials:0,whichbook:0,whoami:0},daily:{date:'',streak:0,last:''},badges:{},challenges:[],exams:{},stump:[],stats:{rounds:0,right:0,answered:0,t4:0,whoFirst:0,spell:0,potion:0,book:{},stumps:0,written:0,duels:0},settings:{sound:true,theme:'auto'},created:today()}}
 let S=load();
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){const f=fresh();return Object.assign(f,s,{best:Object.assign(f.best,s.best),stats:Object.assign(f.stats,s.stats),settings:Object.assign(f.settings,s.settings),daily:Object.assign(f.daily,s.daily)})}}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -554,22 +564,28 @@ function start(mode,opt){
  else if(mode==='said'){R.items=shuffle(SAID).slice(0,10).map(x=>({kind:'mc',q:saidQ(x)}));R.n=R.items.length}
  else if(mode==='chapters'){R.items=shuffle(CHAPS).slice(0,10).map(c=>({kind:'wb',e:c[2],b:c[0],chap:c[1]}));R.n=R.items.length}
  else if(mode==='timeline'){const seen=new Set();for(let k=0;k<5;k++){const ev=shuffle([1,2,3,4,5,6,7]).slice(0,4).map(b=>{const p=shuffle(WB.filter(w=>w[1]===b&&!seen.has(w[0])));const w=p[0]||WB.find(x=>x[1]===b);seen.add(w[0]);return{e:w[0],b}});R.items.push({kind:'tl',ev,pick:[]})}R.n=5}
+ else if(mode==='stump'){R.items=shuffle(S.stump).slice(0,10).map(x=>({kind:'mc',q:{id:'k'+x.id,t:2,c:'kid',b:0,q:x.q,a:x.a,w:x.w.filter(Boolean),x:x.note||'',src:'Written by '+S.name}}));R.n=R.items.length}
+ else if(mode==='duel'){R.ds=[0,0];R.extra=0;const used=new Set();[1,2,2,3,3,4].forEach(t=>{for(let k=0;k<2;k++){const q=pickTier(t,used,q=>q.c!=='purist');if(q){used.add(q.id);R.items.push({kind:'mc',q,pl:R.items.length%2})}}});R.used=used;R.n=R.items.length}
+ else if(mode==='beat'){const seed=R.opt.seed||(1+Math.floor(Math.random()*999999999));R.opt.seed=seed;const r=rng(seed);const used=new Set();[1,2,2,2,3,3,3,3,4,4].forEach(t=>{const pool=QS.filter(q=>q.t===t&&q.c!=='purist'&&!used.has(q.id));const q=pool[Math.floor(r()*pool.length)];used.add(q.id);R.items.push({kind:'mc',q})});R.n=10}
  if(!R.items.length&&['trials','lightning','sudden'].indexOf(mode)<0){toast(mode==='review'?'Nothing to review yet. Miss a few first!':'No questions here yet.');R=null;return home()}
  next(true);
  if(mode==='lightning'){TIMER=setInterval(()=>{R.timeLeft-=.25;const bar=$('.timer i');if(bar)bar.style.width=Math.max(0,R.timeLeft/R.timeMax*100)+'%';if(R.timeLeft<=0){clearInterval(TIMER);finish()}},250)}
 }
 function next(first){
  if(!first)R.i++;
+ if(R.i>=R.n&&R.mode==='duel'&&R.ds[0]===R.ds[1]&&R.extra<2){R.extra++;for(let k=0;k<2;k++){const q=pickTier(3,R.used,q=>q.c!=='purist');if(q){R.used.add(q.id);R.items.push({kind:'mc',q,pl:R.items.length%2})}}R.n=R.items.length;R.tiebreak=true}
  if(R.i>=R.n)return finish();
  if(['trials','lightning','sudden'].indexOf(R.mode)>=0){const filt=R.mode==='lightning'?(q=>q.t<=3&&q.c!=='purist'):null;const q=pickTier(R.mode==='lightning'?(1+Math.floor(Math.random()*3)):R.tier,R.used,filt);if(!q)return finish();R.used.add(q.id);R.items[R.i]={kind:'mc',q}}
  const it=R.items[R.i];
  if(it.kind==='mc')it.opts=shuffle([it.q.a,...it.q.w]);
  R.answered=false;render();
 }
-function pointsFor(it){if(R.mode==='lightning')return it.q.t*2;if(R.mode==='daily')return 10+it.q.t*2;return it.q.t*5}
+function pointsFor(it){if(R.mode==='stump'||R.mode==='duel')return 0;if(R.mode==='lightning')return it.q.t*2;if(R.mode==='daily')return 10+it.q.t*2;return it.q.t*5}
 function record(q,ok){const r=S.qs[q.id]||(S.qs[q.id]={r:0,w:0,m:0});if(ok){r.r++;r.m=0}else{r.w++;r.m=1}S.stats.answered++;if(ok){S.stats.right++;if(q.t===4)S.stats.t4++;if(q.c==='spells')S.stats.spell++;if(q.c==='potions')S.stats.potion++;if(q.b)S.stats.book[q.b]=(S.stats.book[q.b]||0)+1}}
 function answerMC(choice){
- if(R.answered)return;const it=R.items[R.i];const ok=choice===it.q.a;R.answered=true;it.choice=choice;it.ok=ok;record(it.q,ok);
+ if(R.answered)return;const it=R.items[R.i];const ok=choice===it.q.a;R.answered=true;it.choice=choice;it.ok=ok;if(R.mode!=='stump'&&R.mode!=='duel')record(it.q,ok);
+ if(R.mode==='duel'&&ok)R.ds[it.pl]++;
+ if(R.mode==='stump'&&!ok){R.score+=10;it.p=10}
  if(R.mode==='exam'){if(ok){R.right++;R.score+=it.q.t*3}else{R.wrong++;R.misses.push({q:it.q.q,a:it.q.a,x:it.q.x,you:choice})}R.res.push(ok);save();return next()}
  if(ok){R.right++;R.streak++;R.bestStreak=Math.max(R.bestStreak,R.streak);let p=pointsFor(it);if(R.mode==='trials'&&R.streak%5===0)p+=10;R.score+=p;it.p=p;sGood();
   if(R.mode==='trials'&&R.streak%2===0)R.tier=Math.min(4,R.tier+1);
@@ -604,6 +620,8 @@ function finish(){
  if(m==='whoami')S.best.whoami=Math.max(S.best.whoami,R.score);
  if(m==='daily'){if(R.right===5){S.points+=20;R.score+=20;R.bonus=true}const d=S.daily;d.streak=(d.last===yesterday())?d.streak+1:1;d.last=today();d.date=today();d.score=R.right}
  if(m==='exam'){const pct=R.right/Math.max(1,R.n);const g=pct>=.9?'O':pct>=.75?'E':pct>=.6?'A':pct>=.45?'P':pct>=.25?'D':'T';R.grade=g;const old=S.exams[R.opt.book];if(!old||GR.indexOf(g)>GR.indexOf(old))S.exams[R.opt.book]=g;if(g==='O'){S.points+=50;R.score+=50;R.bonus2=true}}
+ if(m==='stump')S.stats.stumps+=R.wrong;
+ if(m==='duel')S.stats.duels++;
  const earned=checkBadges();R.newBadges=earned;save();
  if(R.right&&R.right===R.n&&R.n>=5)confetti();else if(R.score>0)sWin();
  renderEnd();
@@ -631,6 +649,9 @@ function checkBadges(){
  if(R.mode==='timeline'&&R.right===R.n)give('tl');
  if(R.mode==='chapters'&&R.right===10)give('chap');
  if(R.mode==='said'&&R.right===10)give('said');
+ if(S.stats.written>=10)give('writer');
+ if(S.stats.stumps>=5)give('stump5');
+ if(S.stats.duels>=1)give('duel');
  return got;
 }
 
@@ -638,6 +659,7 @@ function checkBadges(){
 function header(){const h=HOUSES[S.house]||['#5b4a8a','#e7c46a'];const rk=rank();return `<div class="top"><div class="crest" aria-hidden="true">${esc((S.name||'?')[0].toUpperCase())}</div><div class="who"><b>${esc(S.name)}</b><span>${esc(S.house)} · ${esc(rk.name)}</span></div><div class="pts"><b>${S.points.toLocaleString()}</b><span>house points</span></div></div>`}
 function home(){
  R=null;clearInterval(TIMER);if(!S.name||!S.house)return setup();
+ if(INCOMING){const x=INCOMING;INCOMING=null;return beatIncoming(x)}
  const rk=rank();const pct=rk.to?Math.round((S.points-rk.from)/(rk.to-rk.from)*100):100;
  const owlDone=S.daily.date===today();const missed=QS.filter(q=>S.qs[q.id]&&S.qs[q.id].m).length;
  const tile=(k,extra='',cls='')=>`<button class="tile ${cls}" data-go="${k}"><div class="ic">${MODES[k].ic}</div><div><b>${MODES[k].n}</b><span>${MODES[k].d}</span>${extra}</div></button>`;
@@ -666,6 +688,11 @@ function home(){
  ${tile('lab')}
  ${tile('purist')}
   </div>
+ <p class="sec">Play together</p><div class="grid">
+ ${tile('stump',S.stump.length?`<em class="tag">${S.stump.length} written · ${S.stats.stumps} stumped</em>`:'')}
+ ${tile('duel')}
+ ${tile('beat')}
+ </div>
  <div class="row" style="margin-top:18px"><button class="btn alt" data-go="library">📖 My Library</button><button class="btn alt" data-go="grownups">⚙️ Settings &amp; grown-ups</button></div>
  <p class="foot">Questions come from the seven books, not the films, unless a question says otherwise.<br>An unofficial fan quiz, not connected with J.K. Rowling, Warner Bros. or the official Harry Potter brand.</p>`;
 }
@@ -684,6 +711,56 @@ function chooseBook(){
  $('#app').innerHTML=header()+`<div class="playhead"><button class="icon-btn" data-go="home" aria-label="Back">←</button><div class="t">Pick a Book</div></div>
  <div class="chooser">${[1,2,3,4,5,6,7].map(b=>{const n=QS.filter(q=>q.b===b).length;return `<button class="tile" data-book="${b}"><div class="ic cz" style="color:var(--gold)">${b}</div><div><b>${esc(BOOKS[b])}</b><span>${n} questions</span></div></button>`}).join('')}</div>`;
 }
+function back(t){return header()+`<div class="playhead"><button class="icon-btn" data-go="home" aria-label="Back">←</button><div class="t">${t}</div></div>`}
+function stumpHome(){
+ const L=S.stump;
+ $('#app').innerHTML=back('😈 Stump the Grown-up')+`<div class="card"><p>Write questions that only a real expert would know. Then hand the iPad to a grown-up and see how they do. You get 10 house points every time they get one wrong.</p>
+ <div class="row" style="margin-top:12px"><button class="btn" data-snew>✍️ Write a question</button><button class="btn alt" data-sgo ${L.length<3?'disabled':''}>Hand it to a grown-up</button></div>${L.length<3?`<p style="color:var(--mute);margin-top:8px">Write at least 3 questions first (${L.length} so far).</p>`:''}</div>
+ ${L.length?`<p class="sec">Your questions (${L.length})</p><div class="card">${L.map((x,k)=>`<div class="miss"><p><b>${esc(x.q)}</b></p><p class="a">✓ ${esc(x.a)}</p><p style="color:var(--mute);font-size:15px">Wrong answers: ${x.w.filter(Boolean).map(esc).join(', ')} · <button class="link" data-sedit="${k}">edit</button> · <button class="link" data-sdel="${k}">remove</button></p></div>`).join('')}</div>`:''}`;
+}
+function stumpEdit(k){
+ const x=k>=0?S.stump[k]:{q:'',a:'',w:['','',''],note:''};
+ $('#app').innerHTML=back(k>=0?'✍️ Edit question':'✍️ New question')+`<div class="card">
+ <div class="field"><label for="sq">Your question</label><textarea id="sq" maxlength="220" placeholder="For example: What colour is the Knight Bus?">${esc(x.q)}</textarea></div>
+ <div class="field"><label for="sa">The right answer</label><input id="sa" class="input" maxlength="80" value="${esc(x.a)}"></div>
+ <div class="field"><label>Wrong answers (at least one)</label><input id="sw0" class="input" maxlength="80" value="${esc(x.w[0]||'')}"><input id="sw1" class="input" maxlength="80" value="${esc(x.w[1]||'')}"><input id="sw2" class="input" maxlength="80" value="${esc(x.w[2]||'')}"></div>
+ <div class="field"><label for="sn">Fun fact to show after (optional)</label><input id="sn" class="input" maxlength="160" value="${esc(x.note||'')}"></div>
+ <div class="row"><button class="btn" id="ssv">Save question</button><button class="btn alt" data-go="stump">Cancel</button></div></div>`;
+ $('#ssv').onclick=()=>{
+  const q=$('#sq').value.trim(),a=$('#sa').value.trim(),note=$('#sn').value.trim();
+  const w=[0,1,2].map(i=>$('#sw'+i).value.trim()).filter(v=>v&&v.toLowerCase()!==a.toLowerCase()).filter((v,i,arr)=>arr.findIndex(z=>z.toLowerCase()===v.toLowerCase())===i);
+  if(!q)return toast('Write the question first');if(!a)return toast('Add the right answer');if(!w.length)return toast('Add at least one wrong answer that is different from the right one');
+  if(k>=0)Object.assign(S.stump[k],{q,a,w,note});else{S.stump.push({id:Date.now().toString(36),q,a,w,note});S.stats.written++}
+  let msg='Question saved';if(S.stats.written>=10&&!S.badges.writer){S.badges.writer=today();msg='Saved. New badge: Question Writer ✍️'}
+  save();toast(msg);stumpHome();
+ };
+}
+function stumpStart(){
+ $('#app').innerHTML=back('😈 Stump the Grown-up')+`<div class="card"><div class="field"><label for="gn">Who is answering?</label><input id="gn" class="input" maxlength="24" placeholder="For example: Dad" autocomplete="off"></div>
+ <p style="color:var(--mute);margin-bottom:12px">Hand over the iPad now. No peeking at the answers!</p><button class="btn" id="gst">Start</button></div>`;
+ $('#gst').onclick=()=>{const who=$('#gn').value.trim();if(!who)return toast('Type their name first');start('stump',{who})};
+}
+function duelSetup(){
+ $('#app').innerHTML=back('⚔️ Wizard Duel')+`<div class="card"><p style="margin-bottom:12px">Take turns on the same screen. In each round you both get a question of the same difficulty, and they get harder as you go.</p>
+ <div class="field"><label for="d1">Player one</label><input id="d1" class="input" maxlength="20" value="${esc(S.name)}"></div>
+ <div class="field"><label for="d2">Player two</label><input id="d2" class="input" maxlength="20" placeholder="Their name" autocomplete="off"></div>
+ <button class="btn" id="dgo">Start the duel</button></div>`;
+ $('#dgo').onclick=()=>{const a=$('#d1').value.trim(),b=$('#d2').value.trim();if(!a||!b)return toast('Type both names');if(a.toLowerCase()===b.toLowerCase())return toast('Use two different names');start('duel',{p:[a,b]})};
+}
+let INCOMING=null;
+function readHash(){try{const m=/^#beat-(\d{1,9})-(\d{1,2})-(.*)$/.exec(location.hash);if(m){let f='A friend';try{f=decodeURIComponent(m[3]).slice(0,24)||f}catch(e){}INCOMING={seed:+m[1],target:Math.min(10,+m[2]),from:f};try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}catch(e){}}
+function beatIncoming(x){
+ $('#app').innerHTML=back('📨 Beat My Score')+`<div class="card center"><p class="cz" style="color:var(--mute)">A challenge for you</p><div class="big" style="margin:10px 0">${x.target}/10</div><p><b>${esc(x.from)}</b> got ${x.target} out of 10 on these ten questions. Can you beat that?</p>
+ <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="bgo">Take the challenge</button><button class="btn alt" data-go="home">Not now</button></div></div>`;
+ $('#bgo').onclick=()=>start('beat',{seed:x.seed,target:x.target,from:x.from});
+}
+function beatLink(){return location.origin+location.pathname+'#beat-'+R.opt.seed+'-'+R.right+'-'+encodeURIComponent(S.name.slice(0,24))}
+function shareBeat(){
+ const url=beatLink(),text=`I got ${R.right} out of 10 on Wand & Quill. Can you beat me?`;
+ const done=()=>{if(!S.badges.beat){S.badges.beat=today();save();toast('New badge: Challenge Sent 📨')}};
+ if(navigator.share){navigator.share({title:'Wand & Quill',text,url}).then(done,()=>{});return}
+ if(navigator.clipboard)navigator.clipboard.writeText(text+' '+url).then(()=>{toast('Link copied. Paste it in a message.');done()},()=>toast('Copy the link below'));else toast('Copy the link below');
+}
 function examChooser(){
  $('#app').innerHTML=header()+`<div class="playhead"><button class="icon-btn" data-go="home" aria-label="Back">←</button><div class="t">🎓 Year Exams</div></div>
  <p style="color:var(--mute);margin:0 0 12px">Each exam is about one book. You only see your marks at the end. Get an A or better to unlock the next year.</p>
@@ -693,12 +770,17 @@ function playHead(){
  const m=MODES[R.mode];let prog='';
  if(R.n<100){prog='<div class="prog">'+Array.from({length:R.n},(_,k)=>`<i class="${k<R.res.length?(R.res[k]?'ok':'no'):(k===R.i?'cur':'')}"></i>`).join('')+'</div>'}
  else if(R.mode==='lightning')prog=`<div class="timer"><i style="width:${Math.max(0,R.timeLeft/R.timeMax*100)}%"></i></div>`;
- const right=R.mode==='sudden'?`<span class="chip">Run: ${R.right}</span>`:R.mode==='lightning'?`<span class="chip">${R.right} right</span>`:'';
- return `<div class="playhead"><button class="icon-btn" data-quit aria-label="Leave round">✕</button><div class="t">${m.ic} ${m.n}${R.mode==='bybook'?': '+esc(BOOKS[R.opt.book]):R.mode==='exam'?': Year '+R.opt.book:''}</div>${right}<div class="s">+${R.score}</div></div>${prog}`;
+ const right=R.mode==='duel'?`<span class="chip">${esc(R.opt.p[0])} ${R.ds[0]} : ${R.ds[1]} ${esc(R.opt.p[1])}</span>`:R.mode==='sudden'?`<span class="chip">Run: ${R.right}</span>`:R.mode==='lightning'?`<span class="chip">${R.right} right</span>`:'';
+ return `<div class="playhead"><button class="icon-btn" data-quit aria-label="Leave round">✕</button><div class="t">${m.ic} ${m.n}${R.mode==='bybook'?': '+esc(BOOKS[R.opt.book]):R.mode==='exam'?': Year '+R.opt.book:''}</div>${right}${R.mode==='duel'?'':`<div class="s">+${R.score}</div>`}</div>${R.tiebreak?'<p class="pre" style="text-align:center">Tie-break! One more each.</p>':''}${prog}`;
 }
 function render(){
  const it=R.items[R.i];
  if(it.kind==='mc')return renderMC(it);if(it.kind==='wb')return renderWB(it);if(it.kind==='tl')return renderTL(it);return renderWho(it);
+}
+function fbHead(it){
+ if(R.mode==='stump')return it.ok?esc(R.opt.who)+' got it':'Stumped! +10 for you';
+ if(R.mode==='duel')return it.ok?'Correct, '+esc(R.opt.p[it.pl])+'!':'Not quite, '+esc(R.opt.p[it.pl]);
+ return it.ok?(['Correct!','Brilliant!','Spot on!','Exactly right!'][R.right%4])+(it.p?' +'+it.p:''):'Not quite';
 }
 function renderMC(it){
  const q=it.q;const done=R.answered;
@@ -706,10 +788,10 @@ function renderMC(it){
  let fb='';
  if(done&&R.mode!=='lightning'){
   const last=R.mode==='sudden'&&!it.ok;
-  fb=`<div class="fb ${it.ok?'ok':'no'}"><h3>${it.ok?(['Correct!','Brilliant!','Spot on!','Exactly right!'][R.right%4])+(it.p?' +'+it.p:''):'Not quite'}</h3>${it.ok?'':`<p>The answer is <b>${esc(q.a)}</b>.</p>`}${q.x?`<p>${esc(q.x)}</p>`:''}<p class="src">${q.b?esc(BOOKS[q.b]):'Across the series'}</p>
-  <div class="fbrow"><button class="link" data-challenge>I think this is wrong</button><button class="btn" data-next>${last?'See my run':(R.i+1>=R.n?'Finish':'Next')} →</button></div></div>`;
+  fb=`<div class="fb ${it.ok?'ok':'no'}"><h3>${fbHead(it)}</h3>${it.ok?'':`<p>The answer is <b>${esc(q.a)}</b>.</p>`}${q.x?`<p>${esc(q.x)}</p>`:''}<p class="src">${q.src?esc(q.src):q.b?esc(BOOKS[q.b]):'Across the series'}</p>
+  <div class="fbrow">${R.mode==='stump'||R.mode==='duel'?'<span></span>':'<button class="link" data-challenge>I think this is wrong</button>'}<button class="btn" data-next>${last?'See my run':R.mode==='duel'?(R.i+1>=R.n?'See who won':'Pass to '+esc(R.opt.p[1-it.pl])):(R.i+1>=R.n?'Finish':'Next')} →</button></div></div>`;
  }
- $('#app').innerHTML=playHead()+`<div class="card"><div class="meta"><span class="chip t${q.t}">${TIERS[q.t]}</span><span class="chip">${CATS[q.c]||XCAT[q.c]||''}</span>${R.mode==='trials'?`<span class="chip">Q${R.i+1}</span>`:''}</div>${q.pre?`<p class="pre">${esc(q.pre)}</p>`:''}<p class="q">${esc(q.q)}</p><div class="opts ${it.opts.every(o=>o.length<34)?'two':''}">${opts}</div>${fb}</div>`;
+ $('#app').innerHTML=playHead()+`<div class="card"><div class="meta"><span class="chip t${q.t}">${TIERS[q.t]}</span><span class="chip">${CATS[q.c]||XCAT[q.c]||''}</span>${R.mode==='trials'?`<span class="chip">Q${R.i+1}</span>`:''}${R.mode==='duel'?`<span class="chip turn">🎯 ${esc(R.opt.p[it.pl])}'s turn</span>`:''}</div>${q.pre?`<p class="pre">${esc(q.pre)}</p>`:''}<p class="q">${esc(q.q)}</p><div class="opts ${it.opts.every(o=>o.length<34)?'two':''}">${opts}</div>${fb}</div>`;
  if(done){const n=$('[data-next]');if(n)n.focus({preventScroll:true});const f=$('.fb');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'})}
 }
 function renderWB(it){
@@ -736,15 +818,18 @@ function renderWho(it){
 }
 function renderEnd(){
  const m=MODES[R.mode];const rk=rank();
- let head=R.mode==='exam'?`Grade: ${R.grade}`:R.mode==='sudden'?`Your run: ${R.right}`:R.mode==='lightning'?`${R.right} in 60 seconds`:`${R.right} out of ${R.n}`;
+ let head=R.mode==='duel'?(R.ds[0]===R.ds[1]?'A draw!':esc(R.opt.p[R.ds[0]>R.ds[1]?0:1])+' wins!'):R.mode==='stump'?`Stumped ${R.wrong} of ${R.n}`:R.mode==='exam'?`Grade: ${R.grade}`:R.mode==='sudden'?`Your run: ${R.right}`:R.mode==='lightning'?`${R.right} in 60 seconds`:`${R.right} out of ${R.n}`;
  const praise=R.n<100&&R.right===R.n?'Perfect. Not a single slip.':R.right/(Math.max(1,R.right+R.wrong))>=.8?'Seriously impressive.':R.right/(Math.max(1,R.right+R.wrong))>=.5?'Solid. The hard ones are meant to be hard.':'These are tough. Try Second Chances to clear your misses.';
  let praise2=praise;
+ if(R.mode==='duel')praise2=`${R.opt.p[0]} ${R.ds[0]}, ${R.opt.p[1]} ${R.ds[1]}.`+(R.ds[0]===R.ds[1]?' Still level after the tie-breaks. Rematch?':'');
+ if(R.mode==='stump')praise2=R.wrong?`${R.opt.who} got ${R.right} out of ${R.n}. You earned ${R.wrong*10} points by stumping them.`:`${R.opt.who} got every one. Time to write harder questions!`;
+ if(R.mode==='beat'){const tg=R.opt.target;praise2=(tg!=null?(R.right>tg?`You beat ${R.opt.from}'s ${tg}!`:R.right===tg?`You tied with ${R.opt.from} on ${tg}.`:`${R.opt.from} got ${tg}. So close.`)+' ':'')+'Send your score so someone else can try the same ten questions.'}
  if(R.mode==='exam'){const pass=GR.indexOf(R.grade)>=3;praise2=`${GN[R.grade]}. You got ${R.right} out of ${R.n} on the Year ${R.opt.book} exam.`+(pass?(R.opt.book<7?` Year ${R.opt.book+1} is open.`:' That was the final year!'):' You need an A or better to pass. Try again whenever you like.')}
  const nb=R.newBadges.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge pulse"><div class="bi">${b[1]}</div><b>${b[2]}</b><span>${b[3]}</span></div>`}).join('');
  const miss=R.misses.length?`<div class="card" style="margin-top:14px"><h3 style="margin-bottom:6px">Worth another look</h3>${R.misses.map(x=>`<div class="miss"><p>${esc(x.q)}</p><p class="a">✓ ${esc(x.a)}</p>${x.x?`<p style="color:var(--mute)">${esc(x.x)}</p>`:''}</div>`).join('')}</div>`:'';
  $('#app').innerHTML=header()+`<div class="card center"><p class="cz" style="color:var(--mute)">${m.ic} ${m.n}</p><div class="big" style="margin:10px 0">${esc(head)}</div><p>${esc(praise2)}</p>
- <p style="margin-top:10px"><b style="color:var(--gold)">+${R.score}</b> points for ${esc(S.house)}${R.bonus?' (including a 20-point bonus for a perfect Daily Owl)':''}${R.bonus2?' (including a 50-point bonus for an O)':''}${R.mode==='trials'?' · Next time you start at '+TIERS[S.trialTier]:''}</p>
- <div class="row" style="justify-content:center;margin-top:16px">${R.mode==='daily'?'':`<button class="btn" data-again>Play again</button>`}<button class="btn alt" data-go="home">Home</button></div></div>
+ ${R.mode==='duel'?'':`<p style="margin-top:10px"><b style="color:var(--gold)">+${R.score}</b> points for ${esc(S.house)}`}${R.mode==='duel'?'<p>':''}${R.bonus?' (including a 20-point bonus for a perfect Daily Owl)':''}${R.bonus2?' (including a 50-point bonus for an O)':''}${R.mode==='trials'?' · Next time you start at '+TIERS[S.trialTier]:''}</p>
+ ${R.mode==='beat'?`<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-share>📨 Send my score</button></div><input class="input" id="blink" readonly style="margin-top:10px;font-size:15px" value="${esc(beatLink())}">`:''}<div class="row" style="justify-content:center;margin-top:16px">${R.mode==='daily'?'':`<button class="btn ${R.mode==='beat'?'alt':''}" data-again>${R.mode==='duel'?'Rematch':R.mode==='beat'?'New ten questions':'Play again'}</button>`}<button class="btn alt" data-go="home">Home</button></div></div>
  ${nb?`<p class="sec">New badges</p><div class="badges">${nb}</div>`:''}${miss}`;
 }
 function library(){
@@ -797,9 +882,14 @@ function confetti(){sWin();const sy=['✨','⭐','🪄','🦉','⚡'];for(let k=
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-go],a');if(!t)return;
  const go=t.dataset.go;
- if(go){if(go==='home')return home();if(go==='library')return library();if(go==='grownups')return grownups();if(go==='bybook')return chooseBook();if(go==='exam')return examChooser();if(go==='daily'&&S.daily.date===today())return toast('You have done today\'s Daily Owl. A new one comes tomorrow.');return start(go)}
+ if(go){if(go==='home')return home();if(go==='library')return library();if(go==='grownups')return grownups();if(go==='bybook')return chooseBook();if(go==='exam')return examChooser();if(go==='stump')return stumpHome();if(go==='duel')return duelSetup();if(go==='daily'&&S.daily.date===today())return toast('You have done today\'s Daily Owl. A new one comes tomorrow.');return start(go)}
  if(t.dataset.book)return start('bybook',{book:+t.dataset.book});
  if(t.dataset.exam)return start('exam',{book:+t.dataset.exam});
+ if(t.hasAttribute('data-snew'))return stumpEdit(-1);
+ if(t.dataset.sedit!==undefined)return stumpEdit(+t.dataset.sedit);
+ if(t.dataset.sdel!==undefined){const k=+t.dataset.sdel;return ask('Remove this question?','Remove',()=>{S.stump.splice(k,1);save();stumpHome()})}
+ if(t.hasAttribute('data-sgo'))return stumpStart();
+ if(t.hasAttribute('data-share'))return shareBeat();
  if(t.dataset.tl!==undefined)return answerTL(+t.dataset.tl);
  if(t.hasAttribute('data-tlreset')){if(R&&!R.answered){R.items[R.i].pick=[];render()}return}
  if(t.dataset.mc!==undefined){const it=R.items[R.i];return answerMC(it.opts[+t.dataset.mc])}
@@ -808,8 +898,8 @@ document.addEventListener('click',e=>{
  if(t.hasAttribute('data-clue'))return moreClue();
  if(t.hasAttribute('data-next')){if(R.mode==='sudden'&&R.res.length&&!R.res[R.res.length-1])return finish();return next()}
  if(t.hasAttribute('data-challenge'))return challenge();
- if(t.hasAttribute('data-quit')){if(R&&R.res.length)return ask('Leave this round? The points you have earned so far still count.','Leave round',()=>finish());return home()}
- if(t.hasAttribute('data-again'))return start(R.mode,R.opt);
+ if(t.hasAttribute('data-quit')){if(R&&(R.mode==='exam'||R.mode==='duel'||R.mode==='stump')&&R.res.length)return ask('Leave now? This one will not count.','Leave',()=>home());if(R&&R.res.length)return ask('Leave this round? The points you have earned so far still count.','Leave round',()=>finish());return home()}
+ if(t.hasAttribute('data-again'))return start(R.mode,R.mode==='beat'?{}:R.opt);
  if(t.dataset.delch!==undefined){S.challenges.splice(+t.dataset.delch,1);save();return grownups()}
  if(t.hasAttribute('data-copych')){const txt=S.challenges.map(c=>`Q: ${c.q}\nQuiz answer: ${c.a}\nNote: ${c.note||'-'}`).join('\n\n');navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast('Copied'),()=>toast('Could not copy'));return}
  if(t.hasAttribute('data-backup')){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wand-and-quill-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();return}
@@ -821,6 +911,7 @@ document.addEventListener('keydown',e=>{
  if(!R.answered&&n>=1){if(it.kind==='mc'&&n<=it.opts.length)answerMC(it.opts[n-1]);else if(it.kind==='wb'&&n<=7)answerWB(n);else if(it.kind==='who'&&n<=4)answerWho(it.opts[n-1]);else if(it.kind==='tl'&&n<=it.ev.length)answerTL(n-1)}
  else if(R.answered&&(e.key==='Enter'||e.key===' ')){const b=$('[data-next]');if(b){e.preventDefault();b.click()}}
 });
+readHash();window.addEventListener('hashchange',()=>{readHash();if(INCOMING)home()});
 applyTheme();home();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic|usercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

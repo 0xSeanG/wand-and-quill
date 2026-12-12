@@ -1,5 +1,5 @@
 // Wand & Quill offline cache. Bump CACHE when index.html changes.
-const CACHE = 'wandquill-v1';
+const CACHE = 'wandquill-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 const FONTS = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap';
 

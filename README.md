@@ -11,6 +11,12 @@ Live at **https://hp.seangoodwin.blog**
 - **Which Book?**: name the book a moment comes from.
 - **Who Am I?**: guess the character from as few clues as possible.
 - **Spells & Potions**, **Pick a Book**, **Book Purist** (where the books and films differ), **Sudden Death**, a once-a-day **Daily Owl**, and **Second Chances** for missed questions.
+- **Year Exams**: one exam per book, marked O to T only at the end. An A or better unlocks the next year.
+- **Who Said It?**: a moment someone speaks, told in our own words, to match to the speaker.
+- **Chapter Titles** (name the book) and **Timeline** (put four moments from different books in order).
+- **Stump the Grown-up**: the player writes their own questions, then a grown-up answers them on the same device. Every miss earns the player 10 points.
+- **Wizard Duel**: two players take turns on one screen, with tie-breaks.
+- **Beat My Score**: ten seeded questions and a link that lets someone else play the exact same ten.
 - House points, ranks, badges, and a library of stats by book and subject.
 - An "I think this is wrong" button that saves the player's note for a grown-up to check in Settings.
 
@@ -26,7 +32,7 @@ Open it once while online after adding it, so the offline copy is saved.
 
 ## Editing questions
 
-The question bank sits near the top of `index.html` in three lists: `Q` (multiple choice), `WB` (which book) and `WHO` (who am I). After changing `index.html`, bump `CACHE` in `sw.js` so devices pick up the new version.
+The question bank sits near the top of `index.html` in five lists: `Q` (multiple choice), `WB` (which book), `WHO` (who am I), `SAID` (who said it, paraphrased) and `CHAPS` (chapter titles). After changing `index.html`, bump `CACHE` in `sw.js` so devices pick up the new version.
 
 ---
 
