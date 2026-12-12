@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wand &amp; Quill">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<title>Wand &amp; Quill</title>
+<meta name="claude:search" content="Wand &amp; Quill is an expert-level wizarding book quiz with house points, ranks and badges. Players answer hard trivia from all seven books in modes like adaptive trials, a sixty-second lightning round, which-book, who-am-I clues, spells and potions, sudden death and a daily challenge. It has a candlelit night-sky look with gold and parchment cards. Like a fan trivia game or pub quiz for a book series.">
+<meta name="description" content="An unofficial wizarding quiz for readers who know all seven books inside out: hard trivia, speed rounds, which-book, who-am-I, spells and potions, and house points.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark light;
+--bg1:light-dark(#efe4c8,#0d1126);--bg2:light-dark(#e3d3ad,#1b2148);
+--card:light-dark(#fbf5e4,#1a1f3d);--card2:light-dark(#f3e8cc,#232a52);
+--ink:light-dark(#2a1f10,#f3ead2);--mute:light-dark(#6b5a3a,#b8b2c9);
+--line:light-dark(#d8c79c,#363f73);--gold:light-dark(#9a6b12,#e7c46a);--gold2:light-dark(#c8962c,#f5dc95);
+--good:light-dark(#1e6b3a,#7fe0a2);--good2:light-dark(#dff3e5,#163a28);
+--bad:light-dark(#a3222f,#ff8e98);--bad2:light-dark(#f8dfe1,#3e1820);
+--hc1:#5b4a8a;--hc2:#e7c46a;--shadow:light-dark(0 6px 20px rgba(80,55,10,.18),0 8px 28px rgba(0,0,0,.45))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(1200px 700px at 70% -10%,var(--bg2),transparent 70%),var(--bg1);background-attachment:fixed;color:var(--ink);font:19px/1.45 "Crimson Pro",Georgia,serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:light-dark(0,.7);background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 27% 64%,#fff6,transparent),radial-gradient(1.5px 1.5px at 44% 12%,#fff9,transparent),radial-gradient(1px 1px at 61% 41%,#fff5,transparent),radial-gradient(1.3px 1.3px at 78% 22%,#fff8,transparent),radial-gradient(1px 1px at 88% 70%,#fff6,transparent),radial-gradient(1.2px 1.2px at 8% 85%,#fff5,transparent),radial-gradient(1px 1px at 52% 88%,#fff5,transparent),radial-gradient(1.4px 1.4px at 93% 47%,#fff7,transparent),radial-gradient(1px 1px at 35% 35%,#fff4,transparent)}
+:root[data-theme=light] body::before{opacity:0}
+h1,h2,h3,.cz{font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,7vw,56px)}h2{font-size:clamp(24px,4vw,32px)}h3{font-size:20px}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.wrap{max-width:860px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.crest{width:46px;height:46px;flex:none;border-radius:12px 12px 22px 22px;background:linear-gradient(160deg,var(--hc1) 0 55%,var(--hc2) 55% 100%);box-shadow:inset 0 0 0 2px #0003,var(--shadow);display:grid;place-items:center;font:800 20px Cinzel,serif;color:#fff;text-shadow:0 1px 2px #0008}
+.who{flex:1}.who b{display:block;font:700 20px Cinzel,serif}.who span{color:var(--mute);font-size:16px}
+.pts{text-align:right}.pts b{font:800 24px Cinzel,serif;color:var(--gold)}.pts span{display:block;color:var(--mute);font-size:14px}
+.icon-btn{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.hero{padding:22px;margin-bottom:16px;background:linear-gradient(135deg,var(--card),var(--card2))}
+.hero h1{color:var(--gold)}.hero p{color:var(--mute);margin-top:6px}
+.rankbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.rankbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:9px}
+.ranklab{display:flex;justify-content:space-between;color:var(--mute);font-size:15px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tile{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:flex-start;transition:transform .12s}
+.tile:active{transform:scale(.98)}
+.tile .ic{font-size:30px;line-height:1;flex:none;width:40px;text-align:center}
+.tile b{display:block;font:700 18px Cinzel,serif;margin-bottom:2px}.tile span{color:var(--mute);font-size:16px;line-height:1.3;display:block}
+.tile.feature{grid-column:1/-1;background:linear-gradient(135deg,var(--card2),var(--card));border-color:var(--gold)}
+.tile .tag{display:inline-block;margin-top:6px;font-size:13px;font-family:Cinzel,serif;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:1px 9px}
+.sec{margin:22px 0 10px;font:700 15px Cinzel,serif;letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:14px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1d1405;font:700 18px Cinzel,serif;box-shadow:var(--shadow)}
+.btn.alt{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.small{min-height:42px;padding:0 14px;font-size:15px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.playhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.playhead .t{flex:1;font:700 18px Cinzel,serif}
+.playhead .s{font:800 20px Cinzel,serif;color:var(--gold)}
+.prog{display:flex;gap:5px;margin-bottom:14px}.prog i{flex:1;height:7px;border-radius:6px;background:var(--line)}.prog i.ok{background:var(--good)}.prog i.no{background:var(--bad)}.prog i.cur{background:var(--gold)}
+.timer{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:14px}.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--gold));transition:width .25s linear}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{font-size:14px;border-radius:20px;padding:2px 10px;background:var(--card2);border:1px solid var(--line);color:var(--mute)}
+.chip.t1{color:var(--good)}.chip.t2{color:var(--gold)}.chip.t3{color:#c58cff}.chip.t4{color:var(--bad);border-color:var(--bad)}
+.q{font-size:clamp(23px,3.4vw,28px);font-weight:600;line-height:1.3;margin-bottom:16px}
+.opts{display:grid;gap:10px}
+@media(min-width:700px){.opts.two{grid-template-columns:1fr 1fr}}
+.opt{min-height:58px;text-align:left;padding:12px 16px;border-radius:14px;background:var(--card2);border:2px solid var(--line);font-size:20px;line-height:1.25;display:flex;gap:12px;align-items:center}
+.opt .k{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:700 14px Cinzel,serif;background:var(--line);color:var(--ink)}
+.opt.right{border-color:var(--good);background:var(--good2)}.opt.wrong{border-color:var(--bad);background:var(--bad2)}
+.opt:disabled{cursor:default}.opt.dim{opacity:.45}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.books .opt{flex-direction:column;align-items:flex-start;gap:2px}.books .opt b{font:800 22px Cinzel,serif;color:var(--gold)}.books .opt span{font-size:16px}
+.fb{margin-top:16px;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+.fb.ok{border-color:var(--good)}.fb.no{border-color:var(--bad)}
+.fb h3{margin-bottom:4px}.fb.ok h3{color:var(--good)}.fb.no h3{color:var(--bad)}
+.fb p{color:var(--ink)}.fb .src{color:var(--mute);font-size:15px;margin-top:6px}
+.fbrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.link{color:var(--mute);text-decoration:underline;font-size:16px}
+.clues{display:grid;gap:8px;margin-bottom:14px}
+.clue{padding:12px 14px;border-radius:12px;background:var(--card2);border-left:4px solid var(--gold);font-size:20px}
+.clue.hid{border-left-color:var(--line);color:var(--mute);font-style:italic}
+.big{font:800 clamp(44px,10vw,72px) Cinzel,serif;color:var(--gold);text-align:center;line-height:1}
+.center{text-align:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.stat b{display:block;font:800 26px Cinzel,serif;color:var(--gold)}.stat span{color:var(--mute);font-size:15px}
+.bars{display:grid;gap:8px}.bar{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;font-size:16px}
+.bar .tr{height:12px;border-radius:8px;background:var(--line);overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--gold)}
+.bar em{font-style:normal;color:var(--mute);text-align:right}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .bi{font-size:32px}.badge b{display:block;font:700 15px Cinzel,serif;margin-top:4px}.badge span{display:block;color:var(--mute);font-size:14px;line-height:1.25;margin-top:2px}
+.badge.off{opacity:.42;filter:grayscale(1)}
+.miss{padding:12px 0;border-top:1px solid var(--line)}.miss:first-child{border-top:0}.miss p{font-size:17px}.miss .a{color:var(--good)}
+.field{display:grid;gap:6px;margin-bottom:14px}.field label{font:700 15px Cinzel,serif;color:var(--mute)}
+.input,textarea{width:100%;min-height:52px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card2);font-size:20px}
+textarea{min-height:90px;resize:vertical}
+.houses{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.house{min-height:72px;border-radius:14px;border:3px solid transparent;color:#fff;font:700 19px Cinzel,serif;text-shadow:0 1px 2px #0009;box-shadow:var(--shadow)}
+.house.on{border-color:var(--ink);transform:scale(1.02)}
+.foot{margin-top:28px;color:var(--mute);font-size:14px;text-align:center;line-height:1.4}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:10px 16px;box-shadow:var(--shadow);font-size:17px;z-index:9;max-width:90vw;animation:pop .25s}
+@keyframes pop{from{transform:translate(-50%,10px);opacity:0}}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:8}
+.modal .card{max-width:520px;width:100%}
+.sparkle{position:fixed;pointer-events:none;font-size:22px;animation:fall 1.6s ease-in forwards;z-index:7}
+@keyframes fall{to{transform:translateY(80vh) rotate(260deg);opacity:0}}
+.pulse{animation:pulse .5s}@keyframes pulse{50%{transform:scale(1.06)}}
+.chooser{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+@media(max-width:520px){body{font-size:18px}.bar{grid-template-columns:100px 1fr 44px}.tile{padding:14px}.opt{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// Wand & Quill question bank. Books only unless a question says "film".
+// Row: [tier, category, book, question, correct, [wrong answers], explanation]
+const Q = [
+// ---------- Tier 1: Tricky ----------
+[1,'people',1,"What is Neville Longbottom's toad called?","Trevor",["Hermes","Errol","Bufo"],"Neville loses Trevor more than once in his first year."],
+[1,'objects',1,"What does 'Erised' spell backwards?","Desire",["Desires","Riser","Sired"],"The Mirror of Erised shows the deepest desire of your heart."],
+[1,'creatures',1,"What breed of dragon is Norbert?","Norwegian Ridgeback",["Hungarian Horntail","Common Welsh Green","Peruvian Vipertooth"],"Hagrid won the egg in a card game. Charlie's friends carried Norbert off from the top of the tallest tower."],
+[1,'story',1,"What did Hagrid give Dudley in the hut on the rock?","A curly pig's tail",["Donkey ears","A goat's beard","Rabbit teeth"],"He meant to turn him into a pig, but decided Dudley was so like one already."],
+[1,'people',2,"What is Tom Riddle's middle name?","Marvolo",["Morfin","Salazar","Merope"],"Marvolo was his grandfather's name. Morfin was his uncle and Merope his mother."],
+[1,'people',3,"Which Marauder was Padfoot?","Sirius Black",["James Potter","Remus Lupin","Peter Pettigrew"],"Moony was Lupin, Wormtail was Pettigrew and Prongs was James."],
+[1,'creatures',4,"Which dragon did Harry face in the first task?","Hungarian Horntail",["Chinese Fireball","Swedish Short-Snout","Common Welsh Green"],"He summoned his Firebolt to get past it."],
+[1,'spells',0,"Which spell disarms an opponent?","Expelliarmus",["Impedimenta","Stupefy","Rictusempra"],"Harry's favourite spell, all the way to the very end."],
+[1,'places',5,"What number is the Black family house on Grimmauld Place?","12",["4","7","13"],"Number twelve, hidden between eleven and thirteen."],
+[1,'potions',6,"What is the nickname for Felix Felicis?","Liquid luck",["Bottled glory","Golden draught","Lucky brew"],"Harry won a tiny bottle in Slughorn's first lesson."],
+[1,'people',6,"Who is the Half-Blood Prince?","Severus Snape",["Tom Riddle","Horace Slughorn","Regulus Black"],"His mother was Eileen Prince, and his father was a Muggle."],
+[1,'story',7,"Who kills Bellatrix Lestrange?","Molly Weasley",["Neville Longbottom","Ginny Weasley","Minerva McGonagall"],"Right after Bellatrix's curse nearly hits Ginny."],
+[1,'story',7,"Who kills Nagini?","Neville Longbottom",["Ron Weasley","Harry Potter","Hermione Granger"],"With the Sword of Gryffindor, pulled from the Sorting Hat."],
+[1,'objects',2,"How was Dobby set free?","Harry tricked Lucius Malfoy into handing him a sock",["Dumbledore paid for his freedom","Hermione left him a knitted hat","Lucius dismissed him for being late"],"Harry hid his sock inside Riddle's diary and gave it back to Lucius."],
+[1,'story',3,"What does Harry accidentally do to Aunt Marge?","Blows her up like a balloon",["Turns her into a pig","Glues her to her chair","Turns her hair blue"],"She floats up to the ceiling and Harry storms out of Privet Drive."],
+[1,'people',5,"Who teaches Harry Occlumency?","Severus Snape",["Albus Dumbledore","Remus Lupin","Alastor Moody"],"The lessons end after Harry looks into Snape's worst memory."],
+[1,'objects',7,"What did Dumbledore leave Ron in his will?","The Deluminator",["The Tales of Beedle the Bard","His first Snitch","A box of sherbet lemons"],"It later guides Ron back to Harry and Hermione."],
+[1,'quidditch',1,"How did Harry catch the Snitch in his very first match?","He nearly swallowed it",["He grabbed it with both hands","It flew into his sleeve","It got caught in his robes"],"It landed in his mouth as he dived."],
+[1,'places',1,"What time does the Hogwarts Express leave King's Cross?","Eleven o'clock",["Ten o'clock","Nine o'clock","Noon"],"From platform nine and three-quarters."],
+[1,'creatures',3,"What is Aunt Marge's favourite bulldog called?","Ripper",["Fang","Fluffy","Spike"],"Ripper once chased Harry up a tree."],
+[1,'spells',3,"Which spell turns a boggart into something funny?","Riddikulus",["Expecto Patronum","Finite Incantatem","Lumos"],"Lupin teaches it in his first lesson."],
+[1,'people',1,"Who sent Harry his Nimbus 2000?","Professor McGonagall",["Dumbledore","Oliver Wood","Hagrid"],"First-years aren't usually allowed brooms, but she made an exception."],
+[1,'places',1,"Which county is Little Whinging in?","Surrey",["Kent","Sussex","Essex"],"The Dursleys live at number four, Privet Drive, Little Whinging, Surrey."],
+[1,'people',1,"What company does Uncle Vernon work for?","Grunnings",["Smeltings","Grimmings","Gringotts"],"Grunnings makes drills."],
+[1,'quidditch',0,"How many points is catching the Golden Snitch worth?","150",["100","50","200"],"Usually enough to win the game, but not always."],
+[1,'people',3,"Who was the Potters' real Secret-Keeper?","Peter Pettigrew",["Sirius Black","Remus Lupin","Albus Dumbledore"],"They switched to Pettigrew at the last moment, and he betrayed them."],
+[1,'purist',0,"In the books, what colour are Harry's eyes?","Bright green",["Blue","Brown","Grey"],"Everyone tells him he has his mother's eyes."],
+[1,'potions',2,"What cures people who have been Petrified?","Mandrake Restorative Draught",["Pepperup Potion","Phoenix tears","Skele-Gro"],"Professor Sprout grew the Mandrakes."],
+[1,'places',3,"What is special about Hogsmeade?","It's the only all-wizarding village in Britain",["It's invisible to Muggles on maps only","It's where Harry was born","It's inside the school grounds"],"Third-years and up can visit with a signed form."],
+
+// ---------- Tier 2: Hard ----------
+[2,'places',1,"How many bricks up from the dustbin does Hagrid count before tapping the wall into Diagon Alley?","Three",["Two","Four","Five"],"Three up and two across."],
+[2,'places',1,"According to its sign, how long had Ollivanders been making wands?","Since 382 B.C.",["Since 1066","Since 1492","Since 500 A.D."],"Makers of fine wands for a very long time."],
+[2,'objects',1,"How long is Harry's wand?","Eleven inches",["Thirteen and a half inches","Ten and a quarter inches","Twelve inches"],"Holly, eleven inches, phoenix feather."],
+[2,'objects',1,"What wood is Voldemort's wand?","Yew",["Elder","Holly","Blackthorn"],"Yew, thirteen and a half inches, with a feather from the same phoenix as Harry's."],
+[2,'story',1,"How many birthday presents does Dudley count at the start of the first book?","36",["37","38","40"],"Two fewer than the year before, which starts a tantrum."],
+[2,'creatures',1,"According to the zoo sign, where did the boa constrictor come from?","Brazil",["Peru","Egypt","Madagascar"],"The snake tells Harry it was actually bred in the zoo."],
+[2,'objects',1,"Which Gringotts vault held the Philosopher's Stone?","713",["687","394","711"],"Hagrid collected 'You-Know-What' from it on Harry's first visit."],
+[2,'objects',1,"What did the Dursleys send Harry for his first Christmas at Hogwarts?","A fifty-pence piece",["A toothpick","A single tissue","Nothing at all"],"The toothpick and the tissue came in later years."],
+[2,'objects',1,"What did Hagrid give Harry for his first Christmas at Hogwarts?","A hand-carved wooden flute",["A photo album","A dragon egg","A tin of rock cakes"],"The photo album of Harry's parents came at the end of that year."],
+[2,'people',1,"Dumbledore said he saw himself in the Mirror of Erised holding what?","A pair of thick woollen socks",["The Philosopher's Stone","A box of sherbet lemons","A new set of robes"],"He complained that people kept giving him books."],
+[2,'story',1,"How many points did Dumbledore give Neville at the end-of-year feast?","10",["5","20","50"],"For standing up to his friends, which won Gryffindor the House Cup."],
+[2,'creatures',1,"Who sold Hagrid the three-headed dog?","A Greek man he met in a pub",["Charlie Weasley","A dealer in Knockturn Alley","Professor Kettleburn"],"Hagrid lent Fluffy to Dumbledore to guard the Stone."],
+[2,'places',2,"Where does Harry end up the first time he travels by Floo powder?","Knockturn Alley",["Hogsmeade","The Leaky Cauldron","Gringotts"],"He tumbles out inside Borgin and Burkes."],
+[2,'people',2,"How many times had Lockhart won Witch Weekly's Most-Charming-Smile Award?","Five",["Three","Seven","Ten"],"He mentions it whenever he can."],
+[2,'story',2,"Which deathday was Nearly Headless Nick celebrating in the second book?","His 500th",["His 400th","His 450th","His 1,000th"],"Harry, Ron and Hermione skipped the Halloween feast to go."],
+[2,'story',2,"What did Hermione accidentally add to her Polyjuice Potion?","A cat's hair",["Millicent Bulstrode's hair","Moaning Myrtle's hair","Pansy Parkinson's hair"],"She thought it was Millicent's, but it came off her robes."],
+[2,'creatures',2,"Who delivered Harry's singing valentine?","A dwarf",["Errol","Peeves","A house-elf"],"One of Lockhart's grumpy cupid dwarfs."],
+[2,'objects',3,"How much is a plain Knight Bus ticket to London?","Eleven Sickles",["Thirteen Sickles","Fifteen Sickles","One Galleon"],"Thirteen gets you hot chocolate, fifteen adds a hot-water bottle and a toothbrush."],
+[2,'creatures',3,"In Lupin's boggart lesson, what did Ron's boggart become?","A giant spider",["A mummy","A severed hand","A banshee"],"Ron gave it roller skates. The mummy, hand and banshee belonged to Parvati, Dean and Seamus."],
+[2,'purist',3,"In the third book, what does Hermione do to Draco near Hagrid's hut?","Slaps him",["Punches him","Hexes him","Trips him"],"In the film she punches him. In the book it's a slap."],
+[2,'objects',3,"What is the password for the one-eyed witch passage?","Dissendium",["Alohomora","Mischief managed","Fortuna Major"],"You tap the witch's hump with your wand."],
+[2,'quidditch',4,"What was the final score of the Quidditch World Cup final?","Ireland 170, Bulgaria 160",["Bulgaria 170, Ireland 160","Ireland 160, Bulgaria 150","Ireland 150, Bulgaria 10"],"Krum caught the Snitch, but Ireland still won."],
+[2,'objects',4,"What was the Weasleys' Portkey to the World Cup?","An old boot",["A rusty kettle","A burst football","A tin can"],"It sat at the top of Stoatshead Hill."],
+[2,'people',4,"Who was Cedric's hostage in the second task?","Cho Chang",["Hannah Abbott","Katie Bell","Susan Bones"],"Ron was Harry's, Hermione was Krum's and Gabrielle was Fleur's."],
+[2,'purist',4,"What colour were Hermione's Yule Ball robes in the book?","Periwinkle blue",["Pink","Gold","Emerald green"],"In the film her dress is pink."],
+[2,'story',4,"What did Harry do with his 1,000 Galleons of Triwizard winnings?","Gave them to Fred and George",["Gave them to Cedric's parents","Kept them in his vault","Gave them to Hagrid"],"To start their joke shop, because everyone could use a laugh."],
+[2,'places',5,"What number do you dial in the telephone box to reach the Ministry?","62442",["31415","66642","24624"],"It spells MAGIC on the keypad."],
+[2,'objects',5,"What charm did Hermione put on the fake Galleons the D.A. used?","The Protean Charm",["The Fidelius Charm","A Disillusionment Charm","A Confundus Charm"],"Change one coin and the others change too."],
+[2,'story',5,"What word appeared in spots across Marietta Edgecombe's face?","SNEAK",["TRAITOR","LIAR","TELLTALE"],"Hermione's jinx on the D.A. sign-up sheet."],
+[2,'places',5,"Which row of the Hall of Prophecy held Harry's prophecy?","Row 97",["Row 93","Row 79","Row 101"],"Voldemort sent Harry a vision of that row."],
+[2,'story',6,"What was Ron poisoned with in Slughorn's office?","Oak-matured mead",["Butterbeer","Elf-made wine","Firewhisky"],"Harry saved him by shoving a bezoar down his throat."],
+[2,'objects',6,"Which sweets were spiked with Romilda Vane's love potion?","Chocolate Cauldrons",["Cauldron Cakes","Chocolate Frogs","Pumpkin Pasties"],"Ron ate them on his birthday."],
+[2,'objects',6,"What object cursed Katie Bell?","An opal necklace",["A ruby ring","A silver locket","A cursed book"],"Draco sent it from Borgin and Burkes, meaning it for Dumbledore."],
+[2,'story',7,"Who did Harry pretend to be at Bill and Fleur's wedding?","Cousin Barny",["Uncle Bilius","Cousin Fabian","Reg Cattermole"],"A Weasley cousin, thanks to Polyjuice."],
+[2,'story',7,"Who did Ron impersonate inside the Ministry?","Reg Cattermole",["Albert Runcorn","Dirk Cresswell","Yaxley"],"Reg's office was raining."],
+[2,'objects',7,"What did Dumbledore leave Hermione in his will?","The Tales of Beedle the Bard",["The Deluminator","His Pensieve","A Remembrall"],"In the original runes."],
+[2,'story',7,"Who destroyed Hufflepuff's cup?","Hermione",["Ron","Neville","Harry"],"With a basilisk fang from the Chamber of Secrets."],
+[2,'story',7,"What destroyed Ravenclaw's diadem?","Fiendfyre",["A basilisk fang","The Sword of Gryffindor","The Killing Curse"],"Crabbe cast it in the Room of Requirement and couldn't control it."],
+[2,'people',7,"What is Harry's younger son called?","Albus Severus",["James Sirius","Sirius Remus","Severus Albus"],"Named after two headmasters of Hogwarts."],
+[2,'spells',3,"What did Lupin's 'Waddiwasi' send flying at Peeves?","A wad of chewing gum",["A rubber ball","An ink pot","A piece of chalk"],"It went straight up Peeves's left nostril."],
+[2,'spells',2,"Which spell did Harry use on Draco at the duelling club?","Rictusempra",["Tarantallegra","Expelliarmus","Furnunculus"],"It hit Draco in the stomach and made him wheeze. Draco answered with Tarantallegra."],
+[2,'spells',4,"What does the 'Point Me' spell do?","Makes your wand point north",["Points to the nearest exit","Finds a lost object","Leads you to a person"],"Harry used it in the maze."],
+[2,'spells',6,"What does 'Muffliato' do?","Fills nearby ears with a buzzing noise",["Silences one person","Muffles your footsteps","Puts someone to sleep"],"One of the Half-Blood Prince's own spells."],
+[2,'spells',6,"Which spell hangs a person upside down by the ankle?","Levicorpus",["Liberacorpus","Mobilicorpus","Locomotor Mortis"],"Liberacorpus is the counter-spell."],
+[2,'spells',6,"Which spell did Tonks use to fix Harry's broken nose on the Hogwarts Express?","Episkey",["Reparo","Ferula","Brackium Emendo"],"Draco had stamped on his face."],
+[2,'spells',2,"Which spell of Lockhart's removed all the bones in Harry's arm?","Brackium Emendo",["Episkey","Ferula","Reparo"],"Harry spent the night drinking Skele-Gro."],
+[2,'spells',7,"Which spell shows whether people are hidden nearby?","Homenum Revelio",["Specialis Revelio","Cave Inimicum","Revelio Humanus"],"Hermione uses it at Grimmauld Place."],
+[2,'spells',1,"What levitation spell does Flitwick teach?","Wingardium Leviosa",["Levicorpus","Mobiliarbus","Ascendio"],"Ron later uses it on the troll's own club."],
+[2,'spells',3,"Which spell did Hermione use to move a Christmas tree in the Three Broomsticks to hide Harry?","Mobiliarbus",["Wingardium Leviosa","Locomotor","Accio"],"Harry was there without permission."],
+[2,'spells',4,"What curse did Draco fire that hit Hermione and made her teeth grow?","Densaugeo",["Furnunculus","Engorgio","Tarantallegra"],"Madam Pomfrey shrank them a little smaller than before."],
+[2,'spells',4,"What incantation conjures the Dark Mark?","Morsmordre",["Avada Kedavra","Imperio","Serpensortia"],"It was cast with Harry's wand at the World Cup."],
+[2,'spells',3,"Which spell did Hermione use to open Flitwick's office window to free Sirius?","Alohomora",["Colloportus","Dissendium","Reducto"],"Then Sirius climbed onto Buckbeak."],
+[2,'spells',1,"Which spell did Hermione use on Neville when he tried to stop them leaving?","Petrificus Totalus",["Stupefy","Locomotor Mortis","Impedimenta"],"The Full Body-Bind."],
+[2,'spells',4,"Which spell did Bagman use to make his voice boom across the stadium?","Sonorus",["Quietus","Engorgio","Amplificatum"],"Quietus turned it back to normal."],
+[2,'potions',1,"In Snape's first lesson, what would you get by adding powdered root of asphodel to an infusion of wormwood?","The Draught of Living Death",["A Sleeping Draught","Felix Felicis","Polyjuice Potion"],"A sleeping potion so strong it's known by that name."],
+[2,'potions',1,"Where would you look for a bezoar, according to Snape?","The stomach of a goat",["A dragon's nest","Under a toad","The liver of a unicorn"],"It saves you from most poisons."],
+[2,'potions',2,"How long did Hermione say the Polyjuice Potion would take to brew?","About a month",["One night","A week","A whole term"],"They brewed it in Moaning Myrtle's bathroom."],
+[2,'potions',6,"Which potion did the Prince's notes help Harry brew to win Felix Felicis?","The Draught of Living Death",["Amortentia","Veritaserum","Polyjuice Potion"],"Hermione was furious."],
+[2,'potions',2,"What did Madam Pomfrey give Harry to regrow the bones in his arm?","Skele-Gro",["Pepperup Potion","Essence of dittany","Mandrake Restorative Draught"],"It hurt all night."],
+[2,'potions',2,"What gives away someone who has taken Pepperup Potion?","Steam pours out of their ears",["Their hair turns red","They hiccup bubbles","Their nose glows"],"Ginny looked like her head was on fire."],
+[2,'potions',6,"What did Harry use his Felix Felicis to get?","Slughorn's real memory",["A date with Ginny","The Quidditch Cup","The locket from the cave"],"Luck took him to Aragog's funeral."],
+[2,'potions',6,"How did Harry help Ron play brilliantly as Keeper against Slytherin?","He let Ron think he'd drunk Felix Felicis",["He gave Ron real Felix Felicis","He Confunded the Slytherins","He jinxed the Quaffle"],"Ron believed it and played his best game."],
+[2,'creatures',5,"Who can see Thestrals?","Only people who have seen death",["Only Parselmouths","Only Seers","Only half-giants"],"Harry first sees them after Cedric dies."],
+[2,'creatures',1,"What kind of dog is Fang?","A boarhound",["A bloodhound","A wolfhound","A mastiff"],"A great coward, according to Hagrid."],
+[2,'creatures',4,"What answer did Harry give the sphinx in the maze?","A spider",["A dragon","A basilisk","A shadow"],"It let him pass."],
+[2,'creatures',3,"What do you have to do when meeting a hippogriff?","Bow and wait for it to bow back",["Offer it a dead ferret","Look away from its eyes","Say its name three times"],"Draco skipped this and got clawed."],
+[2,'creatures',4,"What are Nifflers good at?","Sniffing out treasure",["Breathing fire","Turning invisible","Singing"],"Hagrid buried leprechaun gold for them to find."],
+[2,'people',2,"Which Ministry office does Arthur Weasley work in at first?","Misuse of Muggle Artefacts",["Magical Law Enforcement","Department of Mysteries","Improper Use of Magic"],"He loves anything Muggle, especially plugs."],
+[2,'people',3,"Who signed Harry's Hogsmeade permission form?","Sirius Black",["Uncle Vernon","Dumbledore","Remus Lupin"],"His godfather, at the end of the third book."],
+[2,'people',1,"Whose old wand did Ron use in his first year?","Charlie's",["Bill's","Percy's","His dad's"],"It was chipped and had a unicorn hair poking out."],
+[2,'people',1,"Who runs the Leaky Cauldron?","Tom",["Stan","Ernie","Aberforth"],"An old barman who looks like a walnut."],
+[2,'places',2,"Which village is the Burrow near?","Ottery St Catchpole",["Godric's Hollow","Little Hangleton","Tinworth"],"The Lovegoods and Diggorys live nearby too."],
+[2,'places',4,"In which village is the graveyard where Voldemort returned?","Little Hangleton",["Godric's Hollow","Little Whinging","Ottery St Catchpole"],"The Riddle family is buried there."],
+[2,'places',5,"Where did the first D.A. meeting happen?","The Hog's Head",["The Three Broomsticks","The Room of Requirement","Madam Puddifoot's"],"Hermione thought it would be safer there."],
+[2,'quidditch',4,"Who caught the Snitch in the World Cup final?","Viktor Krum",["Aidan Lynch","Ivanova","Troy"],"Bulgaria lost anyway."],
+[2,'quidditch',4,"Which move did Krum use to fool Aidan Lynch into crashing?","The Wronski Feint",["The Plumpton Pass","The Sloth Grip Roll","The Porskoff Ploy"],"Lynch followed him into the ground."],
+[2,'quidditch',0,"Which Quidditch team does Ron support?","The Chudley Cannons",["Puddlemere United","The Holyhead Harpies","The Wimbourne Wasps"],"His room is all orange posters."],
+[2,'quidditch',4,"What were Ireland's mascots at the World Cup?","Leprechauns",["Veela","Pixies","Banshees"],"Bulgaria brought Veela."],
+[2,'quidditch',5,"Who replaced Harry as Seeker after Umbridge banned him?","Ginny Weasley",["Dean Thomas","Katie Bell","Andrew Kirke"],"Andrew Kirke and Jack Sloper replaced Fred and George."],
+[2,'purist',4,"In the book, how does Dumbledore ask Harry whether he put his name in the Goblet?","Calmly",["Shouting and shaking him","Through Legilimency","In a note"],"Very different from the film."],
+[2,'purist',0,"Which Weasley sibling never appears in any of the films?","Charlie",["Bill","Percy","Ginny"],"The dragon keeper only lives in the books."],
+[2,'purist',0,"Who appears in the books but was cut from every film?","Peeves the poltergeist",["Nearly Headless Nick","Mrs Norris","Madam Pomfrey"],"He was filmed for the first film but cut."],
+[2,'objects',3,"Who gave Harry the Marauder's Map?","Fred and George",["Lupin","Sirius","Dumbledore"],"They nicked it from Filch's office in their first year."],
+
+// ---------- Tier 3: N.E.W.T. ----------
+[3,'spells',4,"Amos Diggory showed the last spell Harry's wand cast. Which spell did he use?","Prior Incantato",["Priori Incantatem","Finite Incantatem","Specialis Revelio"],"Priori Incantatem is the effect when brother wands duel."],
+[3,'spells',5,"During Occlumency, which spell did Harry cast that let him see Snape's memories?","Protego",["Expelliarmus","Legilimens","Stupefy"],"The Shield Charm turned Snape's spell back on him."],
+[3,'spells',6,"Which spell did Hermione use to send her conjured birds attacking Ron?","Oppugno",["Avis","Expulso","Serpensortia"],"She conjured the canaries first, then set them on him."],
+[3,'spells',6,"What spell did Slughorn use to clear Marcus Belby's throat when he choked?","Anapneo",["Episkey","Aguamenti","Tergeo"],"At the first Slug Club lunch on the train."],
+[3,'spells',6,"Which spell sends water from the tip of a wand?","Aguamenti",["Impervius","Aqua Eructo","Glacius"],"Harry used it in the cave to try to give Dumbledore water."],
+[3,'spells',6,"Which spell sticks someone's tongue to the roof of their mouth?","Langlock",["Silencio","Muffliato","Levicorpus"],"Harry tried it on Peeves. Another Prince spell."],
+[3,'spells',7,"Which spell did Hermione use in the battle to turn a staircase into a slide?","Glisseo",["Descendo","Duro","Expulso"],"The Death Eaters chasing them slid to the bottom."],
+[3,'spells',4,"Which spell did Harry use to split Cedric's bag so he could talk to him?","Diffindo",["Reducto","Relashio","Confringo"],"He wanted to warn Cedric about the dragons."],
+[3,'spells',3,"Which charm did Hermione put on Harry's glasses during the rainy Quidditch match?","Impervius",["Lumos","Reparo","Protego"],"It made the water run off."],
+[3,'spells',5,"Which spell seals a door shut?","Colloportus",["Alohomora","Silencio","Salvio Hexia"],"They used it in the Department of Mysteries."],
+[3,'spells',7,"Which spell did McGonagall use to bring the castle's statues to life?","Piertotum Locomotor",["Mobilicorpus","Locomotor Statua","Animatus"],"She'd always wanted to use it."],
+[3,'spells',1,"Which curse did Draco use on Neville to lock his legs together?","Locomotor Mortis",["Petrificus Totalus","Tarantallegra","Impedimenta"],"Neville bunny-hopped all the way to Gryffindor Tower."],
+[3,'spells',0,"What form does Ron's Patronus take?","A Jack Russell terrier",["An otter","A weasel","A fox"],"Hermione's is an otter and Arthur Weasley's is a weasel."],
+[3,'spells',7,"What form does Kingsley Shacklebolt's Patronus take?","A lynx",["A lion","A panther","A wolf"],"It brought the warning that the Ministry had fallen."],
+[3,'potions',1,"Snape asked Harry the difference between monkshood and wolfsbane. What is it?","There isn't one, they're the same plant",["Monkshood is poisonous and wolfsbane isn't","Wolfsbane only grows at full moon","Monkshood is the root, wolfsbane the leaf"],"It's also called aconite."],
+[3,'potions',2,"How long are the lacewing flies stewed for Polyjuice Potion?","21 days",["7 days","A full month","12 hours"],"Hermione had to start early."],
+[3,'potions',6,"What can Harry smell in Slughorn's Amortentia?","Treacle tart, a broomstick handle and something flowery",["Butterbeer, pine and parchment","Chocolate, rain and woodsmoke","Pumpkin, leather and ink"],"The flowery smell was something he'd noticed at the Burrow."],
+[3,'potions',2,"What potion was in the cauldron Harry hit with a firework during the Polyjuice raid?","Swelling Solution",["Shrinking Solution","Wolfsbane Potion","Hair-Raising Potion"],"Goyle's cauldron exploded over the whole class."],
+[3,'potions',3,"Snape tested Neville's Shrinking Solution on which creature?","Trevor, his toad",["Scabbers","A frog from the store","Mrs Norris"],"Trevor turned into a tadpole, then back again."],
+[3,'potions',4,"According to Snape, how many drops of Veritaserum would have Harry spilling his secrets?","Three",["One","Five","Seven"],"He kept it in his office."],
+[3,'potions',7,"What did Hermione use to heal Ron after he was splinched?","Essence of dittany",["Phoenix tears","Murtlap essence","Skele-Gro"],"It closed the wound but left a scar."],
+[3,'potions',6,"Harry won Slughorn's antidote challenge by holding up what?","A bezoar",["A unicorn horn","A Mandrake root","Phoenix tears"],"The Prince's note said to just shove a bezoar down their throats."],
+[3,'potions',3,"Who brewed the Wolfsbane Potion for Lupin?","Severus Snape",["Horace Slughorn","Damocles Belby","Madam Pomfrey"],"Lupin forgot to take it on the night of the full moon."],
+[3,'potions',4,"How long does a dose of Polyjuice Potion last?","An hour",["A day","Ten minutes","Until you sleep"],"Fake Moody had to drink from his hip flask every hour."],
+[3,'creatures',2,"How is a basilisk born, according to the page Hermione tore out?","From a chicken's egg hatched beneath a toad",["From a snake's egg hatched in fire","From a toad's egg hatched beneath a chicken","From a dragon's egg hatched in darkness"],"The crowing of a rooster is fatal to it."],
+[3,'creatures',5,"Which creatures did Professor Grubbly-Plank bring to her first lesson?","Bowtruckles",["Nifflers","Knarls","Puffskeins"],"They guard trees used for wands, and eat woodlice."],
+[3,'creatures',3,"What creature was in the tank in Lupin's office?","A grindylow",["A kappa","A hinkypunk","A red cap"],"Harry meets more of them in the lake."],
+[3,'creatures',7,"What guarded the Lestrange vault?","A half-blind dragon",["A troll","A sphinx","A nest of Acromantulas"],"They escaped on its back."],
+[3,'creatures',4,"Which dragon did Viktor Krum face?","Chinese Fireball",["Swedish Short-Snout","Common Welsh Green","Peruvian Vipertooth"],"His spell hit its eyes and it trampled the real eggs."],
+[3,'creatures',4,"Which dragon did Fleur face?","Common Welsh Green",["Chinese Fireball","Swedish Short-Snout","Hebridean Black"],"She tried to put it into a trance."],
+[3,'creatures',4,"Which dragon did Cedric face?","Swedish Short-Snout",["Common Welsh Green","Chinese Fireball","Norwegian Ridgeback"],"He turned a rock into a dog to distract it."],
+[3,'creatures',2,"What is Percy's owl called?","Hermes",["Errol","Hedwig","Pigwidgeon"],"A present for becoming a prefect."],
+[3,'creatures',1,"Where did Hagrid buy Hedwig?","Eeylops Owl Emporium",["The Magical Menagerie","The Owl Post Office","Ollivanders"],"His birthday present to Harry."],
+[3,'creatures',3,"Where did Hermione buy Crookshanks?","The Magical Menagerie",["Eeylops Owl Emporium","The Hogsmeade post office","Knockturn Alley"],"Nobody else wanted him."],
+[3,'creatures',3,"Who named Ron's tiny owl Pigwidgeon?","Ginny",["Ron","Sirius","Fred"],"Ron thought it was a stupid name but it stuck."],
+[3,'creatures',4,"What do the Beauxbatons horses drink?","Single-malt whisky",["Butterbeer","Pumpkin juice","Milk and honey"],"Madame Maxime insisted on it."],
+[3,'people',1,"What birthday had Nicolas Flamel celebrated the year before Harry looked him up?","His 665th",["His 565th","His 775th","His 1,000th"],"He made the only known Philosopher's Stone."],
+[3,'people',1,"Which goblin took Harry and Hagrid down to the vaults?","Griphook",["Ragnok","Gornuk","Bogrod"],"The same goblin helps break into Gringotts later."],
+[3,'people',3,"Who drives the Knight Bus?","Ernie Prang",["Stan Shunpike","Tom","Mundungus Fletcher"],"Stan is the conductor."],
+[3,'people',3,"Who guarded Gryffindor Tower after Sirius slashed the Fat Lady?","Sir Cadogan",["The Grey Lady","Violet","Nearly Headless Nick"],"He changed the password twice a day."],
+[3,'people',3,"Who was the Ministry executioner sent for Buckbeak?","Walden Macnair",["Augustus Rookwood","Lucius Malfoy","Antonin Dolohov"],"He was later a Death Eater in the graveyard."],
+[3,'people',5,"In which courtroom was Harry's hearing held?","Courtroom Ten",["Courtroom Three","Courtroom One","The Atrium"],"The time and place were changed to catch him out."],
+[3,'people',5,"Why did Mundungus leave his post the night the Dementors attacked?","To see about a batch of cauldrons",["To visit his mother","He'd been arrested","He fell asleep"],"Mrs Figg was furious."],
+[3,'people',6,"What was the name of Hepzibah Smith's house-elf?","Hokey",["Winky","Kreacher","Dobby"],"She was blamed for Hepzibah's death."],
+[3,'people',6,"Which Ministry official visited the Gaunts in Dumbledore's memory?","Bob Ogden",["Arthur Weasley","Amos Diggory","Rufus Scrimgeour"],"Morfin attacked him."],
+[3,'people',7,"Who did Hermione impersonate inside the Ministry?","Mafalda Hopkirk",["Mary Cattermole","Dolores Umbridge","Hestia Jones"],"She ended up taking notes for Umbridge."],
+[3,'people',7,"Who did Harry impersonate inside the Ministry?","Albert Runcorn",["Reg Cattermole","Yaxley","Dirk Cresswell"],"A huge, frightening wizard."],
+[3,'people',7,"Who is the Ravenclaw ghost, really?","Helena Ravenclaw",["Rowena Ravenclaw","Moaning Myrtle","Ariana Dumbledore"],"Known to most as the Grey Lady."],
+[3,'people',7,"Where did Helena Ravenclaw hide her mother's diadem?","In a hollow tree in an Albanian forest",["In the Room of Requirement","At the bottom of the lake","In the Chamber of Secrets"],"Voldemort found it and later hid it at Hogwarts."],
+[3,'people',7,"In which prison was Grindelwald held?","Nurmengard",["Azkaban","Durmstrang","Grindelwald Castle"],"He built it himself."],
+[3,'people',2,"Who was Petrified along with Hermione?","Penelope Clearwater",["Colin Creevey","Justin Finch-Fletchley","Cho Chang"],"Percy's girlfriend."],
+[3,'people',2,"Who was Petrified along with Justin Finch-Fletchley?","Nearly Headless Nick",["Colin Creevey","Mrs Norris","Penelope Clearwater"],"Justin saw the basilisk through Nick."],
+[3,'people',3,"What did Hermione's boggart turn into in the exams?","Professor McGonagall telling her she'd failed everything",["A giant spider","Lord Voldemort","A Dementor"],"It was the last obstacle in Lupin's exam."],
+[3,'people',3,"What form did Lupin's boggart take?","A silvery-white orb, like the full moon",["A werewolf","A Dementor","A graveyard"],"Parvati thought it was a crystal ball."],
+[3,'people',1,"In the giant chess game, which piece did Harry replace?","A bishop",["A knight","A castle","A pawn"],"Ron was a knight and Hermione a castle."],
+[3,'people',1,"Whose protection over the Stone was the troll?","Professor Quirrell's",["Professor Snape's","Professor Flitwick's","Professor Sprout's"],"Quirrell had already knocked it out."],
+[3,'people',5,"Who came up with the name 'Dumbledore's Army'?","Ginny",["Hermione","Cho","Luna"],"Because it was the Ministry's worst fear."],
+[3,'people',5,"Who was the Secret-Keeper for the Order's headquarters?","Albus Dumbledore",["Sirius Black","Kingsley Shacklebolt","Mad-Eye Moody"],"That's why the note in Moody's writing could reveal it."],
+[3,'people',1,"Which school was Dudley going to?","Smeltings",["Stonewall High","Grunnings","St Brutus's"],"Harry was meant to go to Stonewall High."],
+[3,'people',3,"How much did the Weasleys win in the Daily Prophet Grand Prize Galleon Draw?","700 Galleons",["500 Galleons","1,000 Galleons","100 Galleons"],"They spent most of it on a trip to Egypt."],
+[3,'people',3,"How did Sirius learn that Scabbers was at Hogwarts?","He saw the Weasleys' photo in the Daily Prophet",["Crookshanks told him","Lupin wrote to him","He saw the Marauder's Map"],"Fudge gave him the paper in Azkaban."],
+[3,'objects',1,"How many bottles stood in Snape's potion puzzle?","Seven",["Five","Six","Nine"],"Only one would get you through the black fire."],
+[3,'objects',1,"What was the first Gryffindor password Percy gives?","Caput Draconis",["Pig snout","Fortuna Major","Banana fritters"],"Pig snout came later that year."],
+[3,'objects',1,"Dumbledore's Chocolate Frog card says he enjoys chamber music and what?","Tenpin bowling",["Knitting","Gobstones","Muggle cinema"],"Harry got the card on the train."],
+[3,'objects',2,"What award did Tom Riddle get for 'catching' the Chamber's monster?","A Special Award for Services to the School",["The Order of Merlin","The Head Boy badge","The Hogwarts Cup"],"Ron had to polish it in detention."],
+[3,'objects',4,"What was the password to the prefects' bathroom?","Pine fresh",["Fairy lights","Dilligrout","Scurvy cur"],"Cedric told Harry so he could solve the egg."],
+[3,'objects',6,"Where was the twin of the Vanishing Cabinet that Draco repaired?","Borgin and Burkes",["Malfoy Manor","The Hog's Head","Grimmauld Place"],"The Death Eaters came through it into the castle."],
+[3,'objects',7,"What did Harry do with the Elder Wand at the end of the book?","Mended his own wand with it and put it back in Dumbledore's tomb",["Snapped it in half","Gave it to Neville","Kept it in his vault"],"In the film he snaps it."],
+[3,'objects',7,"Where did Harry find the Sword of Gryffindor in the Forest of Dean?","At the bottom of a frozen pool",["Inside a hollow log","Stuck in a tree","Under a stone"],"A silver doe led him there."],
+[3,'objects',7,"What words appeared on the Snitch Dumbledore left Harry?","I open at the close",["Seek and you shall find","The last enemy","For the bravest"],"It opened when Harry walked to the forest."],
+[3,'objects',1,"What wood and length is Hagrid's old wand?","Oak, sixteen inches",["Holly, eleven inches","Yew, thirteen inches","Ash, twelve inches"],"It was snapped when he was expelled."],
+[3,'objects',4,"What is the core of Fleur's wand?","A Veela hair from her grandmother",["A phoenix feather","A dragon heartstring","A unicorn hair"],"Ollivander said it would make the wand temperamental."],
+[3,'objects',5,"Whose wand did Neville use until it was broken in the Ministry?","His father's",["His grandmother's","His own","Charlie Weasley's"],"He got a new one after the fifth year."],
+[3,'objects',0,"Which of these is one of Dumbledore's middle names?","Brian",["Aurelius","Godric","Ambrose"],"Albus Percival Wulfric Brian Dumbledore."],
+[3,'objects',7,"What did Hermione give Harry for his seventeenth birthday?","A new Sneakoscope",["A book of spells","A Remembrall","A watch"],"Ron gave him a book on charming witches."],
+[3,'places',4,"Which hill did the Weasleys climb to find their Portkey?","Stoatshead Hill",["Hangleton Hill","Ottery Hill","Godric's Hill"],"They met Amos and Cedric Diggory there."],
+[3,'places',5,"The Dementors attacked Harry and Dudley in an alley between which streets?","Magnolia Crescent and Wisteria Walk",["Privet Drive and Magnolia Road","Wisteria Walk and Privet Drive","Magnolia Road and Little Whinging High Street"],"Mrs Figg came running in her carpet slippers."],
+[3,'places',6,"What is the name of the street where Snape's house stands?","Spinner's End",["Cokeworth Lane","Knockturn Alley","Hangleton Row"],"Narcissa and Bellatrix visit him there."],
+[3,'places',7,"What is Bill and Fleur's home called?","Shell Cottage",["Sea View","The Burrow","Tinworth Lodge"],"Dobby is buried in its garden."],
+[3,'places',7,"How did Harry, Ron and Hermione get back into Hogwarts in the last book?","Through a tunnel behind Ariana's portrait",["Through the one-eyed witch passage","By Floo powder","Through the Whomping Willow"],"Neville came to collect them from the Hog's Head."],
+[3,'places',1,"How many staircases does Hogwarts have?","142",["100","77","210"],"Some lead somewhere different on a Friday."],
+[3,'places',3,"Where in Hogsmeade can you buy quills?","Scrivenshaft's",["Dervish and Banges","Zonko's","Gladrags"],"Hermione went there on her first visit."],
+[3,'quidditch',1,"Harry was the youngest house player in how long?","About a century",["Fifty years","Two hundred years","Ten years"],"McGonagall told Wood."],
+[3,'quidditch',3,"Why did McGonagall take away Harry's Firebolt?","To check it for jinxes",["Harry had been banned from flying","Snape complained about it","It was too fast for school"],"Hermione thought Sirius might have sent it."],
+[3,'quidditch',6,"How did Hermione help Ron beat Cormac McLaggen at Keeper trials?","She Confunded McLaggen",["She gave Ron Felix Felicis","She jinxed the Quaffle","She asked Harry to pick Ron"],"She admitted it at Slughorn's party."],
+[3,'quidditch',6,"Who gave the very odd commentary at Gryffindor against Hufflepuff in the sixth book?","Luna Lovegood",["Lee Jordan","Zacharias Smith","Dennis Creevey"],"She talked about clouds and 'Loser's Lurgy'."],
+[3,'quidditch',1,"Which of these was a Gryffindor Chaser in Harry's first year?","Katie Bell",["Ginny Weasley","Demelza Robins","Dean Thomas"],"With Angelina Johnson and Alicia Spinnet."],
+[3,'story',6,"Why couldn't Harry help Dumbledore on the Astronomy Tower in the book?","Dumbledore had frozen him with a spell",["Snape told him to hide","He was locked behind a door","Draco had Stunned him"],"He stood under his Invisibility Cloak, unable to move."],
+[3,'purist',6,"When is the Burrow burned down by Death Eaters?","Only in the film",["At Christmas in the sixth book","In the seventh book","In the fifth book"],"It never happens in the books."],
+[3,'purist',3,"What big secret does Harry learn in the third book that the film never explains?","That his dad and his friends made the Marauder's Map",["That Sirius is his godfather","That Scabbers is Pettigrew","That Lupin is a werewolf"],"Moony, Wormtail, Padfoot and Prongs."],
+[3,'purist',6,"What happens at Hogwarts in the book right after Dumbledore dies that the film leaves out?","A battle between the Order and the Death Eaters",["Fawkes rescues Harry","The castle locks itself","Dumbledore's portrait wakes up"],"Bill is attacked by Greyback during it. Dumbledore's funeral is cut too."],
+[3,'purist',4,"Which house-elf from the books never appears in any film?","Winky",["Dobby","Kreacher"],"She served the Crouch family."],
+[3,'story',6,"What did Dumbledore destroy the ring Horcrux with?","The Sword of Gryffindor",["A basilisk fang","Fiendfyre","The Elder Wand"],"Putting the ring on is what blackened his hand."],
+[3,'story',6,"Where did Voldemort grow up?","A Muggle orphanage in London",["The Gaunt shack","Malfoy Manor","The Riddle House"],"Dumbledore visited him there to tell him he was a wizard."],
+[3,'story',5,"Where was Trelawney when she made the prophecy about Harry?","The Hog's Head",["Her tower classroom","The Three Broomsticks","Dumbledore's office"],"Dumbledore was interviewing her for a job."],
+[3,'story',6,"On what date is Ron's birthday, when he eats the love potion?","1 March",["31 July","30 January","19 September"],"Harry's is 31 July."],
+
+// ---------- Tier 4: Unspeakable ----------
+[4,'objects',1,"What was Slytherin's house points total before Dumbledore's last-minute awards in the first book?","472",["426","352","482"],"Gryffindor ended on 482 after the extra 170 points."],
+[4,'people',1,"How old was Perenelle Flamel, according to Hermione's book?","658",["665","602","700"],"Nicolas had just turned 665."],
+[4,'objects',2,"Where was Tom Riddle's diary bought, according to the cover?","A newsagent on Vauxhall Road, London",["Flourish and Blotts","Borgin and Burkes","A shop in Little Hangleton"],"So Riddle had to be at least part Muggle, Harry worked out."],
+[4,'creatures',2,"What is the name of Aragog's mate?","Mosag",["Ariadne","Mosa","Arachne"],"Hagrid found her for him."],
+[4,'story',2,"In what year did Nearly Headless Nick die?","1492",["1592","1066","1349"],"On 31 October, which is why his deathday party was on Halloween."],
+[4,'objects',3,"Which window of the West Tower hid Flitwick's office where Sirius was held?","The thirteenth from the right",["The seventh from the left","The top window","The third from the right"],"Dumbledore told Hermione exactly where to go."],
+[4,'objects',4,"How many locks did the trunk holding the real Mad-Eye Moody have?","Seven",["Three","Five","Nine"],"Each lock opened a different compartment."],
+[4,'people',7,"What names did Hermione give her parents when she changed their memories?","Wendell and Monica Wilkins",["Hugh and Jane Granger","Roger and Ann Wilson","Richard and Mary Wilkes"],"They moved to Australia."],
+[4,'people',7,"Who was the eldest Peverell brother, who asked Death for the unbeatable wand?","Antioch",["Cadmus","Ignotus","Linfred"],"Cadmus got the Stone and Ignotus the Cloak."],
+[4,'people',7,"Which Peverell brother is buried in Godric's Hollow?","Ignotus",["Antioch","Cadmus","Corvinus"],"Harry descends from him."],
+[4,'potions',6,"According to the Prince's notes, how should you get juice out of a sopophorous bean?","Crush it with the flat side of a silver dagger",["Slice it with a bronze knife","Boil it whole","Grind it with a dragon claw"],"It releases more juice than cutting."],
+[4,'spells',4,"Which spell did Ollivander cast with Krum's wand at the Weighing of the Wands?","Avis",["Orchideous","Lumos","Serpensortia"],"A flock of small twittering birds."],
+[4,'spells',4,"Which spell did Harry use underwater to make the grindylows let go?","Relashio",["Diffindo","Impedimenta","Expulso"],"It sent out jets of boiling water."],
+[4,'spells',6,"Which spell did Hermione use to check the Prince's book for hidden tricks?","Specialis Revelio",["Homenum Revelio","Finite Incantatem","Aparecium"],"Nothing happened, which annoyed her."],
+[4,'spells',7,"Which curse of Hermione's broke Harry's wand in Godric's Hollow?","Confringo",["Reducto","Expulso","Diffindo"],"It bounced around the room as they escaped Nagini."],
+[4,'spells',0,"What form does Arthur Weasley's Patronus take?","A weasel",["A Jack Russell terrier","A badger","A ferret"],"Fitting for a Weasley."],
+[4,'people',5,"Which St Mungo's ward was Arthur Weasley treated in?","The Dai Llewellyn Ward",["The Janus Thickey Ward","The Spell Damage Ward","The Creature Cot Ward"],"For serious bites. Lockhart and Neville's parents were in the Janus Thickey Ward."],
+[4,'people',6,"What was Voldemort's uncle called?","Morfin Gaunt",["Marvolo Gaunt","Corvinus Gaunt","Cadmus Gaunt"],"He was blamed for the murders of the Riddles."],
+[4,'objects',6,"How much did Merope get for Slytherin's locket at Borgin and Burkes?","Ten Galleons",["One hundred Galleons","Fifty Galleons","Three Sickles"],"Borgin knew it was worth far more."],
+[4,'objects',7,"What did Mr and Mrs Weasley give Harry for his seventeenth birthday?","A watch that belonged to Fabian Prewett",["A new broomstick","A Weasley family clock hand","A Pensieve"],"Wizards traditionally get a watch when they come of age."],
+[4,'objects',3,"What is the core of the new wand Ron gets in the third book?","A unicorn tail hair",["A phoenix feather","A dragon heartstring","A Thestral hair"],"Willow, fourteen inches."],
+[4,'objects',4,"What is Cedric's wand made of?","Ash",["Holly","Yew","Hornbeam"],"Twelve and a quarter inches, with a unicorn tail hair."],
+[4,'objects',4,"Who made Viktor Krum's wand?","Gregorovitch",["Ollivander","Karkaroff","Grindelwald"],"Hornbeam and dragon heartstring."],
+[4,'objects',1,"What wood was James Potter's wand?","Mahogany",["Willow","Holly","Elder"],"Eleven inches, pliable. Lily's was willow."],
+[4,'objects',7,"What is Draco's wand made of?","Hawthorn",["Elm","Walnut","Blackthorn"],"With a unicorn hair core. Harry won it at Malfoy Manor."],
+[4,'objects',7,"What wood was Bellatrix's wand?","Walnut",["Hawthorn","Yew","Ebony"],"Hermione used it to pass as Bellatrix in Gringotts."],
+[4,'objects',1,"Which title appears on Dumbledore's letterhead in the first book?","Supreme Mugwump",["Minister for Magic","Head of the Wizengamot Archives","Order of Merlin, Third Class"],"Also Chief Warlock and Grand Sorcerer."],
+[4,'people',5,"In which subject did Hermione get her only 'Exceeds Expectations' O.W.L.?","Defence Against the Dark Arts",["Astronomy","Potions","Divination"],"Ten Outstandings and one E."],
+[4,'creatures',2,"What sound is fatal to a basilisk?","A rooster crowing",["Phoenix song","A snake hissing","A dog's bark"],"That's why Hagrid's roosters were being killed."],
+[3,'quidditch',3,"Who was Ravenclaw's Seeker in Harry's third year?","Cho Chang",["Penelope Clearwater","Marietta Edgecombe","Luna Lovegood"],"Harry played her on his new Firebolt."],
+[4,'story',4,"Which three people's echoes appeared from Voldemort's wand before Harry's parents?","Cedric, Frank Bryce and Bertha Jorkins",["Cedric, Bertha Jorkins and Barty Crouch","Frank Bryce, Myrtle and Cedric","Bertha Jorkins, Cedric and Moody"],"The wand gave back its spells in reverse order."]
+];
+
+// Which book? [event, book]
+const WB = [
+["Harry talks to a snake at the zoo",1],["Harry meets Dobby for the first time",2],["A troll gets into the castle on Halloween",1],["Hermione uses a Time-Turner",3],["Ron joins the Gryffindor team as Keeper",5],["Harry learns he can speak Parseltongue",2],["Harry casts his first full Patronus",3],["Moody shows the class the three Unforgivable Curses",4],["Fred and George fly away from Hogwarts for good",5],["Harry drinks Felix Felicis",6],["Dumbledore's funeral",6],["Ron finds his way back using the Deluminator",7],["The Yule Ball",4],["Hagrid hatches a dragon egg",1],["Gilderoy Lockhart teaches Defence Against the Dark Arts",2],["Harry meets Luna Lovegood",5],["Harry meets Tonks",5],["Aragog dies",6],["Dobby dies",7],["Sirius escapes on Buckbeak",3],["Wormtail cuts off his own hand",4],["Harry first uses the Marauder's Map",3],["Harry visits the Burrow for the first time",2],["Harry sneaks into Hogsmeade for the first time",3],["Fenrir Greyback attacks Bill Weasley",6],["George loses an ear",7],["Umbridge becomes High Inquisitor",5],["Ron and Hermione are made prefects",5],["Hermione starts S.P.E.W.",4],["Gryffindor wins the Quidditch Cup with Harry playing",3],["Kreacher tells the story of the locket",7],["Slughorn starts the Slug Club",6],["Harry sees Snape's worst memory",5],["Neville pulls the sword from the Sorting Hat",7],["Harry flies a Thestral to London",5],["Ron gets a Howler from his mother",2],["Harry is given the Invisibility Cloak",1],["Quirrell takes off his turban",1],["Molly Weasley duels Bellatrix",7],["Viktor Krum first appears",4],["Cho Chang first appears",3],["Lavender calls Ron 'Won-Won'",6],["Hagrid introduces his brother Grawp",5],["Harry and Hermione visit Godric's Hollow",7],["Harry, Ron and Hermione first brew Polyjuice Potion",2],["Harry's name comes out of the Goblet of Fire",4],["The Dursleys leave Privet Drive to go into hiding",7],["Dumbledore collects Harry from Privet Drive to recruit Slughorn",6],["Harry dives into the lake to rescue Ron",4],["Harry meets Neville's parents at St Mungo's",5],["Fawkes bursts into flames in front of Harry",2],["Harry gets a Firebolt",3],["Harry catches the Snitch in his mouth",1],["Harry and Ron fly to Hogwarts in a car",2],["Harry, Ron and Hermione escape Gringotts on a dragon",7],["Harry is chosen as Quidditch captain",6],["Rita Skeeter is caught as a beetle",4],["Dumbledore's Army is formed",5]
+];
+
+// Who am I? [answer, [hardest clue, middle clue, easiest clue]]
+const WHO = [
+["Arabella Figg",["I have far more cats than my neighbours would like.","A young boy I minded thought my house smelled of cabbage.","I'm a Squib who spoke up for Harry at his hearing."]],
+["Mundungus Fletcher",["I once sold a dead man's belongings in Hogsmeade.","I left my post to see about some cauldrons.","I panicked and Disapparated during the escape of the seven Potters."]],
+["Kingsley Shacklebolt",["I wear a single gold hoop in one ear.","I led the hunt for Sirius Black and fed the Ministry false leads.","My Patronus is a lynx."]],
+["Nymphadora Tonks",["I very nearly failed Stealth and Tracking.","I can change how I look whenever I like.","Please don't call me by my first name."]],
+["Horace Slughorn",["I once hid in a Muggle house disguised as an armchair.","I'm very fond of crystallised pineapple.","I collect gifted students in my own club."]],
+["Gilderoy Lockhart",["My favourite colour is lilac.","I'm an Order of Merlin, Third Class.","I ended up in St Mungo's, happily signing autographs."]],
+["Quirinus Quirrell",["People said I'd met vampires in the Black Forest.","My classroom always smelled of garlic.","I wore a turban for a very good reason."]],
+["Peter Pettigrew",["I spent twelve years as a family pet.","I'm missing a finger.","My friends called me Wormtail."]],
+["Regulus Black",["I joined the Death Eaters young and changed my mind.","Only a house-elf knew what I did.","I signed my note R.A.B."]],
+["Aberforth Dumbledore",["I keep goats.","I run a rather grubby pub in Hogsmeade.","My sister's portrait hangs over my fireplace."]],
+["Xenophilius Lovegood",["I wore a strange triangular symbol to a wedding.","I edit a magazine.","My daughter is in Ravenclaw."]],
+["Firenze",["My herd banished me for helping humans.","I taught in a classroom made to look like a forest.","I carried Harry on my back in his first year."]],
+["Kreacher",["I mutter insults under my breath.","I kept a locket I was ordered to destroy.","I led the house-elves of Hogwarts into battle."]],
+["Neville Longbottom",["My gran gave me a Remembrall.","My boggart was a teacher in my grandmother's clothes.","I killed Nagini."]],
+["Luna Lovegood",["I wear a necklace made of Butterbeer corks.","I'm sure Crumple-Horned Snorkacks are real.","My father edits The Quibbler."]],
+["Oliver Wood",["I explained my sport to a new player with a crate of balls.","I finally lifted the Quidditch Cup in my last year.","I joined Puddlemere United's reserve team."]],
+["Cedric Diggory",["I told a rival to take his golden egg into the bath.","My father loved telling people I'd beaten Harry Potter.","I was Hogwarts' other champion, from Hufflepuff."]],
+["Viktor Krum",["On the ground I'm duck-footed and round-shouldered.","I took a Gryffindor to the Yule Ball.","I'm Bulgaria's Seeker."]],
+["Colin Creevey",["My dad is a milkman.","I followed a famous boy everywhere with a camera.","I was Petrified in my first year."]],
+["Garrick Ollivander",["I remember every wand I've ever sold.","I was kept prisoner in a cellar at Malfoy Manor.","My family shop has made wands since 382 B.C."]],
+["Dolores Umbridge",["My office walls are covered in plates with kittens on them.","I love a fluffy pink cardigan.","Centaurs carried me off into the forest."]],
+["Rufus Scrimgeour",["I look rather like an old lion.","I wanted Harry to be the Ministry's poster boy.","I took over as Minister after Fudge."]],
+["Barty Crouch Jr",["My mother took my place in Azkaban.","I flick my tongue and drink from a hip flask every hour.","I taught a whole year as Mad-Eye Moody."]],
+["Sybill Trelawney",["My great-great-grandmother was a famous Seer.","My tower room smells of perfume.","I predict a death in almost every lesson."]],
+["Charlie Weasley",["I was a brilliant Seeker for Gryffindor.","I helped take a baby dragon away from Hogwarts.","I work with dragons in Romania."]],
+["Percy Weasley",["I wrote a long report on the thickness of cauldron bottoms.","I became Junior Assistant to the Minister.","I came back to my family at the final battle."]],
+["Nearly Headless Nick",["The Headless Hunt keeps turning me down.","My head hangs on by a scrap of skin.","I'm the ghost of Gryffindor Tower."]],
+["Moaning Myrtle",["I flood the toilets when I'm upset.","I died when I looked into a pair of yellow eyes.","I haunt a girls' bathroom that nobody wants to use."]],
+["Rita Skeeter",["I carry an acid-green Quick-Quotes Quill.","I'm an Animagus nobody registered.","I wrote a very nasty book about Dumbledore."]],
+["Winky",["I drank far too much Butterbeer.","I was dismissed after a wand was found in my hand at the World Cup.","I served the Crouch family."]],
+["Fawkes",["I can carry very heavy loads.","My tears can heal.","I burst into flames and am reborn."]],
+["Rubeus Hagrid",["I was expelled in my third year.","I once hatched a dragon in my wooden house.","I'm Keeper of Keys and Grounds."]]
+];
+
+
+</script>
+<script>
+"use strict";
+const KEY='wandquill-v1';
+const BOOKS=['Across the series',"Philosopher's Stone","Chamber of Secrets","Prisoner of Azkaban","Goblet of Fire","Order of the Phoenix","Half-Blood Prince","Deathly Hallows"];
+const CATS={story:'Plot',people:'People',places:'Places',objects:'Magical objects',spells:'Spells',potions:'Potions',creatures:'Creatures',quidditch:'Quidditch',purist:'Book purist'};
+const TIERS=['','Tricky','Hard','N.E.W.T.','Unspeakable'];
+const HOUSES={Gryffindor:['#8e1b1b','#d9a520'],Hufflepuff:['#c79a12','#2b2416'],Ravenclaw:['#1f3a8f','#b98b4e'],Slytherin:['#17603a','#a9adb3']};
+const RANKS=[[0,'First-Year'],[100,'Second-Year'],[250,'Third-Year'],[450,'Fourth-Year'],[700,'Fifth-Year'],[1000,'Sixth-Year'],[1400,'Seventh-Year'],[2000,'Prefect'],[2800,'Head Student'],[3800,'Auror'],[5000,'Order of Merlin, Third Class'],[7000,'Order of Merlin, Second Class'],[10000,'Order of Merlin, First Class']];
+const MODES={
+ trials:{n:'The Trials',ic:'🏰',d:'Ten questions that get harder every time you get two right in a row.'},
+ lightning:{n:'Lightning Round',ic:'⚡',d:'Sixty seconds. Answer as many as you can.'},
+ whichbook:{n:'Which Book?',ic:'📚',d:'Ten moments from the series. Name the book each one happens in.'},
+ whoami:{n:'Who Am I?',ic:'🕯️',d:'Guess the character from the fewest clues for the most points.'},
+ lab:{n:'Spells & Potions',ic:'🧪',d:'Incantations, ingredients and what they really do.'},
+ purist:{n:'Book Purist',ic:'📜',d:'Where the books and the films part ways.'},
+ sudden:{n:'Sudden Death',ic:'💀',d:'Keep going until you get one wrong. It gets harder as you go.'},
+ bybook:{n:'Pick a Book',ic:'🔖',d:'Ten questions from one book of your choice.'},
+ daily:{n:'Daily Owl',ic:'🦉',d:'Five hard questions, the same for everyone today. Once a day.'},
+ review:{n:'Second Chances',ic:'🔁',d:'Questions you missed before. Get them right to clear them.'}
+};
+const BADGES=[
+ ['first','🪄','First Spell','Finish your first round'],
+ ['perfect','🏆','Flawless','Get 10 out of 10 in The Trials'],
+ ['unspeak','🌀','Unspeakable','Get 10 Unspeakable questions right'],
+ ['light15','⚡','Lightning Reflexes','Get 15 right in one Lightning Round'],
+ ['sudden20','💀','Cheated Death','Reach 20 in Sudden Death'],
+ ['bookworm','📚','Bookworm','Get 10 out of 10 in Which Book?'],
+ ['detect','🔎','Detective','Name 10 characters from the first clue'],
+ ['purist','📜','True Purist','Get every Book Purist question right in one round'],
+ ['potion','🧪','Potions Master','Get 15 potions questions right'],
+ ['spell','✨','Spellbinder','Get 25 spells questions right'],
+ ['seven','7️⃣','Seven-Book Scholar','Get 5 right from every one of the seven books'],
+ ['owl7','🦉','Faithful Owl','Play the Daily Owl 7 days in a row'],
+ ['sharp','🧐','Sharp Eye','Challenge a question you think is wrong'],
+ ['k1','🥇','Thousand Points','Earn 1,000 house points'],
+ ['k5','🌟','Five Thousand','Earn 5,000 house points'],
+ ['all','🎓','Knows Everything','Get every quiz question right at least once']
+];
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+const QS=Q.map(r=>({id:hash(r[3]),t:r[0],c:r[1],b:r[2],q:r[3],a:r[4],w:r[5],x:r[6]}));
+const QBY={};QS.forEach(q=>QBY[q.id]=q);
+
+// ---------- state ----------
+function fresh(){return{v:1,name:'',house:'',points:0,qs:{},trialTier:2,best:{lightning:0,sudden:0,trials:0,whichbook:0,whoami:0},daily:{date:'',streak:0,last:''},badges:{},challenges:[],stats:{rounds:0,right:0,answered:0,t4:0,whoFirst:0,spell:0,potion:0,book:{}},settings:{sound:true,theme:'auto'},created:today()}}
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){const f=fresh();return Object.assign(f,s,{best:Object.assign(f.best,s.best),stats:Object.assign(f.stats,s.stats),settings:Object.assign(f.settings,s.settings),daily:Object.assign(f.daily,s.daily)})}}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function applyTheme(){const t=S.settings.theme;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);const h=HOUSES[S.house];if(h){document.documentElement.style.setProperty('--hc1',h[0]);document.documentElement.style.setProperty('--hc2',h[1])}}
+function rank(p=S.points){let i=0;while(i+1<RANKS.length&&p>=RANKS[i+1][0])i++;return{i,name:RANKS[i][1],from:RANKS[i][0],to:RANKS[i+1]?RANKS[i+1][0]:null,next:RANKS[i+1]?RANKS[i+1][1]:null}}
+
+// ---------- sound ----------
+let AC=null;
+function tone(seq){if(!S.settings.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;seq.forEach(([f,d,type])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.8})}catch(e){}}
+const sGood=()=>tone([[660,.12],[990,.22]]);const sBad=()=>tone([[196,.25,'triangle']]);const sWin=()=>tone([[523,.12],[659,.12],[784,.12],[1047,.35]]);
+
+// ---------- picking ----------
+function weight(q){const r=S.qs[q.id];if(!r)return 3;if(r.m)return 4;return Math.max(.25,1.5-r.r*.4)}
+function pickFrom(pool,used,r=Math.random){pool=pool.filter(q=>!used.has(q.id));if(!pool.length)return null;let tot=0;const ws=pool.map(q=>{const w=weight(q);tot+=w;return w});let x=r()*tot;for(let i=0;i<pool.length;i++){x-=ws[i];if(x<=0)return pool[i]}return pool[pool.length-1]}
+function pickTier(t,used,filter){for(const d of [0,1,-1,2,-2,3,-3]){const tt=t+d;if(tt<1||tt>4)continue;const q=pickFrom(QS.filter(q=>q.t===tt&&(!filter||filter(q))),used);if(q)return q}return null}
+
+// ---------- round ----------
+let R=null,TIMER=null;
+function start(mode,opt){
+ clearInterval(TIMER);
+ R={mode,opt:opt||{},i:0,score:0,right:0,wrong:0,streak:0,bestStreak:0,items:[],res:[],misses:[],used:new Set(),tier:1,answered:false,newBadges:[],t0:Date.now()};
+ if(mode==='trials'){R.n=10;R.tier=S.trialTier||2}
+ else if(mode==='lightning'){R.n=999;R.tier=2;R.timeLeft=60;R.timeMax=60}
+ else if(mode==='sudden'){R.n=999;R.tier=1}
+ else if(mode==='whichbook'){R.items=shuffle(WB).slice(0,10).map(e=>({kind:'wb',e:e[0],b:e[1]}));R.n=R.items.length}
+ else if(mode==='whoami'){R.items=shuffle(WHO).slice(0,6).map(w=>({kind:'who',a:w[0],clues:w[1],shown:1,out:[]}));R.n=R.items.length;R.items.forEach(it=>{it.opts=shuffle([it.a,...shuffle(WHO.filter(x=>x[0]!==it.a)).slice(0,3).map(x=>x[0])])})}
+ else if(mode==='lab'){const used=new Set();const list=[];for(let k=0;k<10;k++){const q=pickFrom(QS.filter(q=>q.c==='spells'||q.c==='potions'),used);if(!q)break;used.add(q.id);list.push(q)}list.sort((a,b)=>a.t-b.t);R.items=list.map(q=>({kind:'mc',q}));R.n=R.items.length}
+ else if(mode==='purist'){R.items=shuffle(QS.filter(q=>q.c==='purist')).map(q=>({kind:'mc',q}));R.n=R.items.length}
+ else if(mode==='bybook'){const b=R.opt.book;const used=new Set();const list=[];for(let k=0;k<10;k++){const q=pickFrom(QS.filter(q=>q.b===b),used);if(!q)break;used.add(q.id);list.push(q)}list.sort((a,b)=>a.t-b.t);R.items=list.map(q=>({kind:'mc',q}));R.n=R.items.length}
+ else if(mode==='review'){const list=shuffle(QS.filter(q=>S.qs[q.id]&&S.qs[q.id].m)).slice(0,10);R.items=list.map(q=>({kind:'mc',q}));R.n=R.items.length}
+ else if(mode==='daily'){const r=rng(parseInt(hash('owl'+today()),36));const used=new Set();const list=[];[2,3,3,4,4].forEach(t=>{const pool=QS.filter(q=>q.t===t&&!used.has(q.id)&&q.c!=='purist');const q=pool[Math.floor(r()*pool.length)];used.add(q.id);list.push(q)});R.items=list.map(q=>({kind:'mc',q}));R.n=5}
+ if(!R.items.length&&['trials','lightning','sudden'].indexOf(mode)<0){toast(mode==='review'?'Nothing to review yet. Miss a few first!':'No questions here yet.');R=null;return home()}
+ next(true);
+ if(mode==='lightning'){TIMER=setInterval(()=>{R.timeLeft-=.25;const bar=$('.timer i');if(bar)bar.style.width=Math.max(0,R.timeLeft/R.timeMax*100)+'%';if(R.timeLeft<=0){clearInterval(TIMER);finish()}},250)}
+}
+function next(first){
+ if(!first)R.i++;
+ if(R.i>=R.n)return finish();
+ if(['trials','lightning','sudden'].indexOf(R.mode)>=0){const filt=R.mode==='lightning'?(q=>q.t<=3&&q.c!=='purist'):null;const q=pickTier(R.mode==='lightning'?(1+Math.floor(Math.random()*3)):R.tier,R.used,filt);if(!q)return finish();R.used.add(q.id);R.items[R.i]={kind:'mc',q}}
+ const it=R.items[R.i];
+ if(it.kind==='mc')it.opts=shuffle([it.q.a,...it.q.w]);
+ R.answered=false;render();
+}
+function pointsFor(it){if(R.mode==='lightning')return it.q.t*2;if(R.mode==='daily')return 10+it.q.t*2;return it.q.t*5}
+function record(q,ok){const r=S.qs[q.id]||(S.qs[q.id]={r:0,w:0,m:0});if(ok){r.r++;r.m=0}else{r.w++;r.m=1}S.stats.answered++;if(ok){S.stats.right++;if(q.t===4)S.stats.t4++;if(q.c==='spells')S.stats.spell++;if(q.c==='potions')S.stats.potion++;if(q.b)S.stats.book[q.b]=(S.stats.book[q.b]||0)+1}}
+function answerMC(choice){
+ if(R.answered)return;const it=R.items[R.i];const ok=choice===it.q.a;R.answered=true;it.choice=choice;it.ok=ok;record(it.q,ok);
+ if(ok){R.right++;R.streak++;R.bestStreak=Math.max(R.bestStreak,R.streak);let p=pointsFor(it);if(R.mode==='trials'&&R.streak%5===0)p+=10;R.score+=p;it.p=p;sGood();
+  if(R.mode==='trials'&&R.streak%2===0)R.tier=Math.min(4,R.tier+1);
+  if(R.mode==='sudden'&&R.right%4===0)R.tier=Math.min(4,R.tier+1);
+ }else{R.wrong++;R.streak=0;R.misses.push({q:it.q.q,a:it.q.a,x:it.q.x,you:choice});sBad();if(R.mode==='trials')R.tier=Math.max(1,R.tier-1)}
+ R.res.push(ok);save();
+ if(R.mode==='lightning'){render();setTimeout(()=>{if(R&&R.mode==='lightning'&&R.timeLeft>0)next()},ok?350:900);return}
+ if(R.mode==='sudden'&&!ok){render();return}
+ render();
+}
+function answerWB(b){if(R.answered)return;const it=R.items[R.i];const ok=b===it.b;R.answered=true;it.choice=b;it.ok=ok;if(ok){R.right++;R.streak++;R.score+=10;sGood()}else{R.wrong++;R.streak=0;R.misses.push({q:it.e,a:'Book '+it.b+': '+BOOKS[it.b],you:'Book '+b});sBad()}R.res.push(ok);render()}
+function answerWho(name){const it=R.items[R.i];if(R.answered||it.out.indexOf(name)>=0)return;
+ if(name===it.a){const p=[0,30,20,10][it.shown];R.score+=p;it.p=p;R.right++;R.answered=true;it.ok=true;if(it.shown===1)S.stats.whoFirst++;R.res.push(true);sGood();save();return render()}
+ it.out.push(name);sBad();
+ if(it.shown<3){it.shown++;render()}else{R.answered=true;it.ok=false;R.wrong++;R.res.push(false);R.misses.push({q:'Who am I? '+it.clues.join(' '),a:it.a,you:name});render()}
+}
+function moreClue(){const it=R.items[R.i];if(it.shown<3){it.shown++;render()}}
+
+function finish(){
+ clearInterval(TIMER);if(!R)return home();
+ const m=R.mode;S.points+=R.score;S.stats.rounds++;
+ if(m==='trials'){S.trialTier=R.tier;S.best.trials=Math.max(S.best.trials,R.right)}
+ if(m==='lightning')S.best.lightning=Math.max(S.best.lightning,R.right);
+ if(m==='sudden')S.best.sudden=Math.max(S.best.sudden,R.right);
+ if(m==='whichbook')S.best.whichbook=Math.max(S.best.whichbook,R.right);
+ if(m==='whoami')S.best.whoami=Math.max(S.best.whoami,R.score);
+ if(m==='daily'){if(R.right===5){S.points+=20;R.score+=20;R.bonus=true}const d=S.daily;d.streak=(d.last===yesterday())?d.streak+1:1;d.last=today();d.date=today();d.score=R.right}
+ const earned=checkBadges();R.newBadges=earned;save();
+ if(R.right&&R.right===R.n&&R.n>=5)confetti();else if(R.score>0)sWin();
+ renderEnd();
+}
+function checkBadges(){
+ const got=[];const give=k=>{if(!S.badges[k]){S.badges[k]=today();got.push(k)}};
+ give('first');
+ if(R.mode==='trials'&&R.right===10)give('perfect');
+ if(S.stats.t4>=10)give('unspeak');
+ if(R.mode==='lightning'&&R.right>=15)give('light15');
+ if(R.mode==='sudden'&&R.right>=20)give('sudden20');
+ if(R.mode==='whichbook'&&R.right===10)give('bookworm');
+ if(S.stats.whoFirst>=10)give('detect');
+ if(R.mode==='purist'&&R.right===R.n&&R.n>0)give('purist');
+ if(S.stats.potion>=15)give('potion');
+ if(S.stats.spell>=25)give('spell');
+ if([1,2,3,4,5,6,7].every(b=>(S.stats.book[b]||0)>=5))give('seven');
+ if(S.daily.streak>=7)give('owl7');
+ if(S.challenges.length)give('sharp');
+ if(S.points>=1000)give('k1');
+ if(S.points>=5000)give('k5');
+ if(QS.every(q=>S.qs[q.id]&&S.qs[q.id].r>0))give('all');
+ return got;
+}
+
+// ---------- views ----------
+function header(){const h=HOUSES[S.house]||['#5b4a8a','#e7c46a'];const rk=rank();return `<div class="top"><div class="crest" aria-hidden="true">${esc((S.name||'?')[0].toUpperCase())}</div><div class="who"><b>${esc(S.name)}</b><span>${esc(S.house)} · ${esc(rk.name)}</span></div><div class="pts"><b>${S.points.toLocaleString()}</b><span>house points</span></div></div>`}
+function home(){
+ R=null;clearInterval(TIMER);if(!S.name||!S.house)return setup();
+ const rk=rank();const pct=rk.to?Math.round((S.points-rk.from)/(rk.to-rk.from)*100):100;
+ const owlDone=S.daily.date===today();const missed=QS.filter(q=>S.qs[q.id]&&S.qs[q.id].m).length;
+ const tile=(k,extra='',cls='')=>`<button class="tile ${cls}" data-go="${k}"><div class="ic">${MODES[k].ic}</div><div><b>${MODES[k].n}</b><span>${MODES[k].d}</span>${extra}</div></button>`;
+ $('#app').innerHTML=header()+`
+ <div class="card hero"><h1>Wand &amp; Quill</h1><p>The quiz for someone who has read all seven books more times than they can count.</p>
+ <div class="rankbar"><i style="width:${pct}%"></i></div><div class="ranklab"><span>${esc(rk.name)}</span><span>${rk.to?((rk.to-S.points).toLocaleString()+' points to '+esc(rk.next)):'Top rank reached'}</span></div></div>
+ <div class="grid">
+ ${tile('daily',`<em class="tag">${owlDone?'Done today · '+S.daily.score+'/5':'New today'}${S.daily.streak>1?' · '+S.daily.streak+'-day streak':''}</em>`,'feature')}
+ ${tile('trials',`<em class="tag">Starts at: ${TIERS[S.trialTier||2]}</em>`)}
+ ${tile('lightning',S.best.lightning?`<em class="tag">Best: ${S.best.lightning}</em>`:'')}
+ ${tile('whichbook',S.best.whichbook?`<em class="tag">Best: ${S.best.whichbook}/10</em>`:'')}
+ ${tile('whoami',S.best.whoami?`<em class="tag">Best: ${S.best.whoami} pts</em>`:'')}
+ ${tile('lab')}
+ ${tile('sudden',S.best.sudden?`<em class="tag">Record: ${S.best.sudden}</em>`:'')}
+ ${tile('bybook')}
+ ${tile('purist')}
+ ${tile('review',`<em class="tag">${missed} waiting</em>`)}
+ </div>
+ <div class="row" style="margin-top:18px"><button class="btn alt" data-go="library">📖 My Library</button><button class="btn alt" data-go="grownups">⚙️ Settings &amp; grown-ups</button></div>
+ <p class="foot">Questions come from the seven books, not the films, unless a question says otherwise.<br>An unofficial fan quiz, not connected with J.K. Rowling, Warner Bros. or the official Harry Potter brand.</p>`;
+}
+function setup(){
+ const name=S.name||'';const house=S.house||'';
+ $('#app').innerHTML=`<div class="card hero"><h1>Wand &amp; Quill</h1><p>A quiz for experts only. Most questions come straight from small details in the seven books.</p></div>
+ <div class="card"><div class="field"><label for="nm">Your name</label><input id="nm" class="input" maxlength="24" value="${esc(name)}" placeholder="Type your name" autocomplete="off"></div>
+ <div class="field"><label>Your house</label><div class="houses">${Object.keys(HOUSES).map(h=>`<button class="house ${h===house?'on':''}" data-house="${h}" style="background:linear-gradient(135deg,${HOUSES[h][0]} 0 60%,${HOUSES[h][1]})">${h}</button>`).join('')}</div></div>
+ <button class="btn" id="go" style="width:100%">Enter the castle</button></div>
+ <p class="foot">Everything is saved on this device only. No accounts, no ads, nothing sent anywhere.</p>`;
+ let pick=house;
+ document.querySelectorAll('[data-house]').forEach(b=>b.onclick=()=>{pick=b.dataset.house;document.querySelectorAll('[data-house]').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#go').onclick=()=>{const n=$('#nm').value.trim();if(!n)return toast('Type your name first');if(!pick)return toast('Pick your house');S.name=n;S.house=pick;save();applyTheme();home()};
+}
+function chooseBook(){
+ $('#app').innerHTML=header()+`<div class="playhead"><button class="icon-btn" data-go="home" aria-label="Back">←</button><div class="t">Pick a Book</div></div>
+ <div class="chooser">${[1,2,3,4,5,6,7].map(b=>{const n=QS.filter(q=>q.b===b).length;return `<button class="tile" data-book="${b}"><div class="ic cz" style="color:var(--gold)">${b}</div><div><b>${esc(BOOKS[b])}</b><span>${n} questions</span></div></button>`}).join('')}</div>`;
+}
+function playHead(){
+ const m=MODES[R.mode];let prog='';
+ if(R.n<100){prog='<div class="prog">'+Array.from({length:R.n},(_,k)=>`<i class="${k<R.res.length?(R.res[k]?'ok':'no'):(k===R.i?'cur':'')}"></i>`).join('')+'</div>'}
+ else if(R.mode==='lightning')prog=`<div class="timer"><i style="width:${Math.max(0,R.timeLeft/R.timeMax*100)}%"></i></div>`;
+ const right=R.mode==='sudden'?`<span class="chip">Run: ${R.right}</span>`:R.mode==='lightning'?`<span class="chip">${R.right} right</span>`:'';
+ return `<div class="playhead"><button class="icon-btn" data-quit aria-label="Leave round">✕</button><div class="t">${m.ic} ${m.n}${R.mode==='bybook'?': '+esc(BOOKS[R.opt.book]):''}</div>${right}<div class="s">+${R.score}</div></div>${prog}`;
+}
+function render(){
+ const it=R.items[R.i];
+ if(it.kind==='mc')return renderMC(it);if(it.kind==='wb')return renderWB(it);return renderWho(it);
+}
+function renderMC(it){
+ const q=it.q;const done=R.answered;
+ let opts=it.opts.map((o,k)=>{let c='';if(done){if(o===q.a)c='right';else if(o===it.choice)c='wrong';else c='dim'}return `<button class="opt ${c}" data-mc="${k}" ${done?'disabled':''}><span class="k">${k+1}</span><span>${esc(o)}</span></button>`}).join('');
+ let fb='';
+ if(done&&R.mode!=='lightning'){
+  const last=R.mode==='sudden'&&!it.ok;
+  fb=`<div class="fb ${it.ok?'ok':'no'}"><h3>${it.ok?(['Correct!','Brilliant!','Spot on!','Exactly right!'][R.right%4])+(it.p?' +'+it.p:''):'Not quite'}</h3>${it.ok?'':`<p>The answer is <b>${esc(q.a)}</b>.</p>`}${q.x?`<p>${esc(q.x)}</p>`:''}<p class="src">${q.b?esc(BOOKS[q.b]):'Across the series'}</p>
+  <div class="fbrow"><button class="link" data-challenge>I think this is wrong</button><button class="btn" data-next>${last?'See my run':(R.i+1>=R.n?'Finish':'Next')} →</button></div></div>`;
+ }
+ $('#app').innerHTML=playHead()+`<div class="card"><div class="meta"><span class="chip t${q.t}">${TIERS[q.t]}</span><span class="chip">${CATS[q.c]}</span>${R.mode==='trials'?`<span class="chip">Q${R.i+1}</span>`:''}</div><p class="q">${esc(q.q)}</p><div class="opts ${it.opts.every(o=>o.length<34)?'two':''}">${opts}</div>${fb}</div>`;
+ if(done){const n=$('[data-next]');if(n)n.focus({preventScroll:true});const f=$('.fb');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'})}
+}
+function renderWB(it){
+ const done=R.answered;
+ const opts=[1,2,3,4,5,6,7].map(b=>{let c='';if(done){if(b===it.b)c='right';else if(b===it.choice)c='wrong';else c='dim'}return `<button class="opt ${c}" data-wb="${b}" ${done?'disabled':''}><b>${b}</b><span>${esc(BOOKS[b])}</span></button>`}).join('');
+ const fb=done?`<div class="fb ${it.ok?'ok':'no'}"><h3>${it.ok?'Correct! +10':'Not quite'}</h3><p>That happens in book ${it.b}, <i>${esc(BOOKS[it.b])}</i>.</p><div class="fbrow"><button class="link" data-challenge>I think this is wrong</button><button class="btn" data-next>${R.i+1>=R.n?'Finish':'Next'} →</button></div></div>`:'';
+ $('#app').innerHTML=playHead()+`<div class="card"><div class="meta"><span class="chip">Which book?</span></div><p class="q">${esc(it.e)}</p><div class="books">${opts}</div>${fb}</div>`;
+}
+function renderWho(it){
+ const done=R.answered;
+ const clues=it.clues.map((c,k)=>k<it.shown||done?`<div class="clue">${esc(c)}</div>`:`<div class="clue hid">Clue ${k+1} is hidden</div>`).join('');
+ const opts=it.opts.map((o,k)=>{let c='';if(it.out.indexOf(o)>=0)c='wrong';if(done&&o===it.a)c='right';else if(done&&!c)c='dim';return `<button class="opt ${c}" data-who="${k}" ${done||it.out.indexOf(o)>=0?'disabled':''}><span class="k">${k+1}</span><span>${esc(o)}</span></button>`}).join('');
+ const worth=[0,30,20,10][it.shown];
+ const fb=done?`<div class="fb ${it.ok?'ok':'no'}"><h3>${it.ok?'Got it! +'+it.p:'Out of clues'}</h3><p>${it.ok?'':'It was <b>'+esc(it.a)+'</b>.'}</p><div class="fbrow"><button class="link" data-challenge>I think this is wrong</button><button class="btn" data-next>${R.i+1>=R.n?'Finish':'Next'} →</button></div></div>`
+  :`<div class="fbrow"><span class="chip">Worth ${worth} points now</span>${it.shown<3?'<button class="btn alt small" data-clue>Show another clue</button>':''}</div>`;
+ $('#app').innerHTML=playHead()+`<div class="card"><div class="meta"><span class="chip">Who am I?</span></div><div class="clues">${clues}</div><div class="opts two">${opts}</div>${fb}</div>`;
+}
+function renderEnd(){
+ const m=MODES[R.mode];const rk=rank();
+ let head=R.mode==='sudden'?`Your run: ${R.right}`:R.mode==='lightning'?`${R.right} in 60 seconds`:`${R.right} out of ${R.n}`;
+ const praise=R.n<100&&R.right===R.n?'Perfect. Not a single slip.':R.right/(Math.max(1,R.right+R.wrong))>=.8?'Seriously impressive.':R.right/(Math.max(1,R.right+R.wrong))>=.5?'Solid. The hard ones are meant to be hard.':'These are tough. Try Second Chances to clear your misses.';
+ const nb=R.newBadges.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge pulse"><div class="bi">${b[1]}</div><b>${b[2]}</b><span>${b[3]}</span></div>`}).join('');
+ const miss=R.misses.length?`<div class="card" style="margin-top:14px"><h3 style="margin-bottom:6px">Worth another look</h3>${R.misses.map(x=>`<div class="miss"><p>${esc(x.q)}</p><p class="a">✓ ${esc(x.a)}</p>${x.x?`<p style="color:var(--mute)">${esc(x.x)}</p>`:''}</div>`).join('')}</div>`:'';
+ $('#app').innerHTML=header()+`<div class="card center"><p class="cz" style="color:var(--mute)">${m.ic} ${m.n}</p><div class="big" style="margin:10px 0">${esc(head)}</div><p>${praise}</p>
+ <p style="margin-top:10px"><b style="color:var(--gold)">+${R.score}</b> points for ${esc(S.house)}${R.bonus?' (including a 20-point bonus for a perfect Daily Owl)':''}${R.mode==='trials'?' · Next time you start at '+TIERS[S.trialTier]:''}</p>
+ <div class="row" style="justify-content:center;margin-top:16px">${R.mode==='daily'?'':`<button class="btn" data-again>Play again</button>`}<button class="btn alt" data-go="home">Home</button></div></div>
+ ${nb?`<p class="sec">New badges</p><div class="badges">${nb}</div>`:''}${miss}`;
+}
+function library(){
+ const right=S.stats.right,ans=S.stats.answered;const mastered=QS.filter(q=>S.qs[q.id]&&S.qs[q.id].r>0).length;
+ const byB=[1,2,3,4,5,6,7].map(b=>{const qs=QS.filter(q=>q.b===b);const m=qs.filter(q=>S.qs[q.id]&&S.qs[q.id].r>0).length;return `<div class="bar"><span>${b}. ${esc(BOOKS[b].replace(/^(The )/,''))}</span><div class="tr"><i style="width:${Math.round(m/qs.length*100)}%"></i></div><em>${m}/${qs.length}</em></div>`}).join('');
+ const byC=Object.keys(CATS).map(c=>{const qs=QS.filter(q=>q.c===c);const m=qs.filter(q=>S.qs[q.id]&&S.qs[q.id].r>0).length;return `<div class="bar"><span>${CATS[c]}</span><div class="tr"><i style="width:${Math.round(m/qs.length*100)}%"></i></div><em>${m}/${qs.length}</em></div>`}).join('');
+ const bd=BADGES.map(b=>`<div class="badge ${S.badges[b[0]]?'':'off'}"><div class="bi">${b[1]}</div><b>${b[2]}</b><span>${b[3]}</span></div>`).join('');
+ $('#app').innerHTML=header()+`<div class="playhead"><button class="icon-btn" data-go="home" aria-label="Back">←</button><div class="t">📖 My Library</div></div>
+ <div class="stats"><div class="stat"><b>${mastered}/${QS.length}</b><span>questions mastered</span></div><div class="stat"><b>${ans?Math.round(right/ans*100):0}%</b><span>accuracy</span></div><div class="stat"><b>${S.stats.rounds}</b><span>rounds played</span></div><div class="stat"><b>${S.best.sudden}</b><span>Sudden Death record</span></div><div class="stat"><b>${S.best.lightning}</b><span>Lightning best</span></div><div class="stat"><b>${S.daily.streak||0}</b><span>Daily Owl streak</span></div></div>
+ <p class="sec">Badges</p><div class="badges">${bd}</div>
+ <p class="sec">Mastered by book</p><div class="card bars">${byB}</div>
+ <p class="sec">Mastered by subject</p><div class="card bars">${byC}</div>`;
+}
+function grownups(){
+ const ch=S.challenges;
+ $('#app').innerHTML=header()+`<div class="playhead"><button class="icon-btn" data-go="home" aria-label="Back">←</button><div class="t">⚙️ Settings &amp; grown-ups</div></div>
+ <div class="card"><h3>Questions challenged (${ch.length})</h3><p style="color:var(--mute);margin:4px 0 10px">When a question looks wrong, the player can tap "I think this is wrong". The notes collect here so you can check them.</p>
+ ${ch.length?ch.map((c,k)=>`<div class="miss"><p><b>${esc(c.q)}</b></p><p class="a">Quiz answer: ${esc(c.a)}</p>${c.note?`<p>Note: ${esc(c.note)}</p>`:''}<p style="color:var(--mute);font-size:14px">${esc(c.d)} · <button class="link" data-delch="${k}">remove</button></p></div>`).join(''):'<p style="color:var(--mute)">None yet.</p>'}
+ ${ch.length?'<div class="row" style="margin-top:10px"><button class="btn small" data-copych>Copy all</button><a class="btn alt small" id="mailch" href="#">Email them</a></div>':''}</div>
+ <p class="sec">Player</p><div class="card"><div class="field"><label for="nm2">Name</label><input id="nm2" class="input" maxlength="24" value="${esc(S.name)}"></div>
+ <div class="field"><label>House</label><div class="houses">${Object.keys(HOUSES).map(h=>`<button class="house ${h===S.house?'on':''}" data-house2="${h}" style="background:linear-gradient(135deg,${HOUSES[h][0]} 0 60%,${HOUSES[h][1]})">${h}</button>`).join('')}</div></div>
+ <div class="row"><label class="row" style="gap:8px"><input type="checkbox" id="snd" ${S.settings.sound?'checked':''} style="width:24px;height:24px"> Sounds</label>
+ <select id="thm" class="input" style="width:auto;min-height:44px"><option value="auto">Theme: match device</option><option value="dark">Theme: night</option><option value="light">Theme: parchment</option></select></div></div>
+ <p class="sec">Put it on a home screen</p><div class="card"><p><b>iPad or iPhone:</b> open this page in Safari, tap the Share button, then Add to Home Screen.</p><p style="margin-top:8px"><b>Android:</b> open it in Chrome, tap ⋮, then Add to Home screen or Install app.</p><p style="margin-top:8px;color:var(--mute)">Open it once with internet after adding it, so the offline copy is saved.</p></div>
+ <p class="sec">Backup</p><div class="card"><p style="color:var(--mute);margin-bottom:10px">Progress lives on this device. Save a backup file to move it to another one.</p><div class="row"><button class="btn small" data-backup>Save backup</button><label class="btn alt small">Restore backup<input type="file" id="restore" accept="application/json,.json" hidden></label><button class="btn alt small" data-reset style="color:var(--bad)">Start over</button></div></div>
+ <p class="sec">About the questions</p><div class="card"><p>${QS.length} quiz questions, ${WB.length} which-book moments and ${WHO.length} who-am-I characters, all written in our own words from the seven books. Film details only appear in Book Purist questions, which say so.</p></div>
+ <p class="foot">An unofficial fan quiz, not connected with J.K. Rowling, Warner Bros. or the official Harry Potter brand.</p>`;
+ $('#thm').value=S.settings.theme;
+ $('#thm').onchange=e=>{S.settings.theme=e.target.value;save();applyTheme()};
+ $('#snd').onchange=e=>{S.settings.sound=e.target.checked;save()};
+ $('#nm2').onchange=e=>{const v=e.target.value.trim();if(v){S.name=v;save();toast('Name saved')}};
+ document.querySelectorAll('[data-house2]').forEach(b=>b.onclick=()=>{S.house=b.dataset.house2;save();applyTheme();grownups()});
+ const mail=$('#mailch');if(mail){const body=S.challenges.map(c=>`Q: ${c.q}\nQuiz answer: ${c.a}\nNote: ${c.note||'-'}\n`).join('\n');mail.href='mailto:?subject='+encodeURIComponent('Wand & Quill: questions to check')+'&body='+encodeURIComponent(body)}
+ $('#restore').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.v!==1)throw 0;localStorage.setItem(KEY,JSON.stringify(d));S=load();applyTheme();toast('Backup restored');home()}catch(err){toast('That file did not look like a Wand & Quill backup')}};r.readAsText(f)};
+}
+function challenge(){
+ const it=R.items[R.i];let q,a;
+ if(it.kind==='mc'){q=it.q.q;a=it.q.a}else if(it.kind==='wb'){q='Which book: '+it.e;a='Book '+it.b}else{q='Who am I: '+it.clues.join(' / ');a=it.a}
+ const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div class="card"><h3>Think it's wrong?</h3><p style="color:var(--mute);margin:6px 0 12px">Say what you think the right answer is, and where it is in the books if you know. It's saved for a grown-up to check.</p><textarea id="chn" placeholder="For example: it's in chapter 12 of book 4..."></textarea><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn alt small" id="chx">Cancel</button><button class="btn small" id="chs">Save my challenge</button></div></div>`;
+ document.body.appendChild(m);$('#chn').focus();
+ $('#chx').onclick=()=>m.remove();
+ $('#chs').onclick=()=>{S.challenges.push({q,a,note:$('#chn').value.trim(),d:today()});const got=!S.badges.sharp;if(got)S.badges.sharp=today();save();m.remove();toast(got?'Challenge saved. New badge: Sharp Eye 🧐':'Challenge saved for a grown-up to check')};
+}
+function ask(msg,yes,fn){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><p style="font-size:20px">${esc(msg)}</p><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn alt small" id="askn">Cancel</button><button class="btn small" id="asky">${esc(yes)}</button></div></div>`;document.body.appendChild(m);$('#askn').onclick=()=>m.remove();$('#asky').onclick=()=>{m.remove();fn()}}
+function toast(t){const o=$('.toast');if(o)o.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function confetti(){sWin();const sy=['✨','⭐','🪄','🦉','⚡'];for(let k=0;k<26;k++){const s=document.createElement('div');s.className='sparkle';s.textContent=sy[k%sy.length];s.style.left=Math.random()*100+'vw';s.style.top=(-5+Math.random()*20)+'vh';s.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2400)}}
+
+// ---------- events ----------
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-go],a');if(!t)return;
+ const go=t.dataset.go;
+ if(go){if(go==='home')return home();if(go==='library')return library();if(go==='grownups')return grownups();if(go==='bybook')return chooseBook();if(go==='daily'&&S.daily.date===today())return toast('You have done today\'s Daily Owl. A new one comes tomorrow.');return start(go)}
+ if(t.dataset.book)return start('bybook',{book:+t.dataset.book});
+ if(t.dataset.mc!==undefined){const it=R.items[R.i];return answerMC(it.opts[+t.dataset.mc])}
+ if(t.dataset.wb!==undefined)return answerWB(+t.dataset.wb);
+ if(t.dataset.who!==undefined){const it=R.items[R.i];return answerWho(it.opts[+t.dataset.who])}
+ if(t.hasAttribute('data-clue'))return moreClue();
+ if(t.hasAttribute('data-next')){if(R.mode==='sudden'&&R.res.length&&!R.res[R.res.length-1])return finish();return next()}
+ if(t.hasAttribute('data-challenge'))return challenge();
+ if(t.hasAttribute('data-quit')){if(R&&R.res.length)return ask('Leave this round? The points you have earned so far still count.','Leave round',()=>finish());return home()}
+ if(t.hasAttribute('data-again'))return R.mode==='bybook'?start('bybook',R.opt):start(R.mode);
+ if(t.dataset.delch!==undefined){S.challenges.splice(+t.dataset.delch,1);save();return grownups()}
+ if(t.hasAttribute('data-copych')){const txt=S.challenges.map(c=>`Q: ${c.q}\nQuiz answer: ${c.a}\nNote: ${c.note||'-'}`).join('\n\n');navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast('Copied'),()=>toast('Could not copy'));return}
+ if(t.hasAttribute('data-backup')){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wand-and-quill-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();return}
+ if(t.hasAttribute('data-reset'))return ask('Start over? This clears every point, badge and score on this device.','Clear everything',()=>{try{localStorage.removeItem(KEY)}catch(e){}S=fresh();applyTheme();home()});
+});
+document.addEventListener('keydown',e=>{
+ if(!R||document.querySelector('.modal'))return;const it=R.items[R.i];if(!it)return;
+ const n=parseInt(e.key,10);
+ if(!R.answered&&n>=1){if(it.kind==='mc'&&n<=it.opts.length)answerMC(it.opts[n-1]);else if(it.kind==='wb'&&n<=7)answerWB(n);else if(it.kind==='who'&&n<=4)answerWho(it.opts[n-1])}
+ else if(R.answered&&(e.key==='Enter'||e.key===' ')){const b=$('[data-next]');if(b){e.preventDefault();b.click()}}
+});
+applyTheme();home();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic|usercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
